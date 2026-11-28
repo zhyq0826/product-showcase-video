@@ -1,14 +1,19 @@
 #!/bin/sh
-# 用法：new-project.sh <工程目录> [--example <案例名>] [--no-install]
-# 建好宣传片工程：共享资产、渲染脚本、本地字体和 GSAP；--example 会把案例的素材和全部片子一起放进来。
+# 用法：new-project.sh <工程目录> [--style <风格>] [--kit <组件包>]... [--example <案例>] [--no-install]
+# 建好宣传片工程：按风格和组件包合成 assets/theme.css、assets/motion.js，复制渲染脚本，打包本地字体和 GSAP。
+# --example 会带上案例的风格设定、素材和全部片子。重复执行不覆盖已改过的 brand.js 和素材。
 set -eu
-skill="$(cd "$(dirname "$0")/.." && pwd)"
-dir="${1:?用法：new-project.sh <工程目录> [--example <案例名>] [--no-install]}"
+. "$(dirname "$0")/lib.sh"
+dir="${1:?用法：new-project.sh <工程目录> [--style 风格] [--kit 组件包]... [--example 案例] [--no-install]}"
 shift
+style=""
+kits=""
 example=""
 install=1
 while [ $# -gt 0 ]; do
   case "$1" in
+    --style) style="$2"; shift 2 ;;
+    --kit) kits="${kits:+$kits }$2"; shift 2 ;;
     --example) example="$2"; shift 2 ;;
     --no-install) install=0; shift ;;
     *) echo "未知参数：$1" >&2; exit 1 ;;
@@ -18,22 +23,33 @@ done
 mkdir -p "$dir/assets" "$dir/films" "$dir/renders" "$dir/docs"
 dir="$(cd "$dir" && pwd)"
 
-cp -n "$skill/template/assets/"* "$dir/assets/"
-cp -n "$skill/template/render.sh" "$dir/render.sh"
-cp -n "$skill/template/package.json" "$dir/package.json"
-cp -n "$skill/template/gitignore" "$dir/.gitignore"
-chmod +x "$dir/render.sh"
-
+STYLE="saas-light"
+KITS=""
+[ -f "$dir/promo.conf" ] && . "$dir/promo.conf"
 if [ -n "$example" ]; then
   src="$skill/examples/$example"
   [ -d "$src" ] || { echo "没有这个案例：$example" >&2; exit 1; }
+  . "$src/example.conf"
+fi
+STYLE="${style:-$STYLE}"
+KITS="${kits:-$KITS}"
+for kit in $KITS; do [ -d "$skill/kits/$kit" ] || { echo "没有这个组件包：$kit" >&2; exit 1; }; done
+printf 'STYLE=%s\nKITS="%s"\n' "$STYLE" "$KITS" > "$dir/promo.conf"
+
+copy_new "$skill/engine/brand.js" "$dir/assets/brand.js"
+copy_new "$skill/engine/render.sh" "$dir/render.sh"
+copy_new "$skill/engine/package.json" "$dir/package.json"
+copy_new "$skill/engine/gitignore" "$dir/.gitignore"
+chmod +x "$dir/render.sh"
+
+if [ -n "$example" ]; then
   cp "$src/assets/"* "$dir/assets/"
   cp -R "$src/films/" "$dir/films/"
   cp "$src/README.md" "$dir/docs/case.md"
 fi
+copy_new "$skill/styles/$STYLE/bg.jpg" "$dir/assets/bg.jpg"
 
-[ -f "$dir/assets/bg.jpg" ] || sh "$skill/scripts/make-background.sh" "$dir/assets/bg.jpg"
-
+build_assets "$dir"
 for film in "$dir"/films/*/; do
   [ -d "$film" ] && ln -sfn ../../assets "${film}assets"
 done
@@ -41,20 +57,6 @@ done
 if [ "$install" = 1 ]; then
   (cd "$dir" && npm install --no-audit --no-fund)
 fi
+vendor_assets "$dir"
 
-if [ -d "$dir/node_modules/@fontsource/noto-sans-sc" ]; then
-  mkdir -p "$dir/assets/fonts"
-  : > "$dir/assets/fonts.css"
-  for font in noto-sans-sc:400 noto-sans-sc:500 noto-sans-sc:600 noto-sans-sc:700 jetbrains-mono:400 jetbrains-mono:600; do
-    pkg="${font%:*}"
-    weight="${font#*:}"
-    sed -e "s#, url(\./files/[^)]*\.woff) format('woff')##" -e 's#\./files/#fonts/#g' \
-      "$dir/node_modules/@fontsource/$pkg/$weight.css" >> "$dir/assets/fonts.css"
-    cp "$dir/node_modules/@fontsource/$pkg/files/"*"-$weight-normal.woff2" "$dir/assets/fonts/"
-  done
-  cp "$dir/node_modules/gsap/dist/gsap.min.js" "$dir/assets/gsap.min.js"
-else
-  echo "未安装依赖：跑过 npm install 后重新执行本脚本，生成 assets/fonts.css 和 assets/gsap.min.js" >&2
-fi
-
-echo "工程已就绪：$dir"
+echo "工程已就绪：${dir}（风格 ${STYLE}，组件包 ${KITS:-无}）"

@@ -5,5 +5,5 @@ window.PROMO_BRAND = {
   title: "一句话说清产品价值。", // 品牌卡大标题；单支片子可在品牌卡 section 上写 data-title 覆盖
   cta: "立即体验", // 品牌卡黑色按钮文字
   logo: "", // 例如 "assets/logo.png"；留空只显示产品名
-  accent: "", // 品牌色，例如 "#4176e6"；留空用 theme.css 默认色
+  accent: "", // 品牌色，例如 "#4176e6"；留空用风格包默认色
 };

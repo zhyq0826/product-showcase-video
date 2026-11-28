@@ -32,12 +32,14 @@
         <div class="frame">
           <div class="window" id="s2-window">
             <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><div class="scope"><span class="product-name"></span> · <b class="team-name"></b></div></div>
-            <div class="steps">
-              <div class="steps-title">执行过程</div>
-              <div class="step" id="s2-st1"><div class="ico skill" data-g="✦"></div>第一步<div class="status"><span class="st-run">执行中…</span><span class="st-done">✓ 完成</span></div></div>
-              <div class="step" id="s2-st2"><div class="ico data" data-g="◆"></div>第二步<div class="status"><span class="st-run">执行中…</span><span class="st-done">✓ 完成</span></div></div>
-              <div class="step" id="s2-st3"><div class="ico code" data-g="⌕"></div>第三步<div class="status"><span class="st-run">执行中…</span><span class="st-done">✓ 完成</span></div></div>
-            </div>
+            <table>
+              <thead><tr><th style="width:300px">事项</th><th>结果</th></tr></thead>
+              <tbody>
+                <tr id="s2-r1"><td>第一件事</td><td><span class="tag ok">已完成</span></td></tr>
+                <tr id="s2-r2"><td>第二件事</td><td><span class="tag ok">已完成</span></td></tr>
+                <tr id="s2-r3"><td>第三件事</td><td><span class="tag warn">需要确认</span></td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -65,7 +67,7 @@
     <script>
       window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
-      const { ease, enter, leave, typeIn, click, stepDone, brandOutro } = createMotion(tl);
+      const { ease, enter, leave, typeIn, click, brandOutro } = createMotion(tl);
       const shot = {{SHOT}};
 
       // 镜头 1
@@ -78,9 +80,7 @@
       // 镜头 2
       enter("#s2-title", shot + 0.05, { y: 40 });
       enter("#s2-window", shot + 0.2, { y: 60, scale: 0.97, duration: 0.7 });
-      stepDone("s2-st1", shot + 0.9);
-      stepDone("s2-st2", shot + 1.8);
-      stepDone("s2-st3", shot + 2.7);
+      enter(["#s2-r1", "#s2-r2", "#s2-r3"], shot + 0.9, { y: 16, stagger: 0.5, duration: 0.45 });
       leave(["#s2-title", "#s2-window"], shot * 2 - 0.3);
 
       // 镜头 3

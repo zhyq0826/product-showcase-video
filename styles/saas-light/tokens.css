@@ -1,0 +1,59 @@
+/* 风格 saas-light：浅色背景、黑色粗体标题、白色窗口、柔和蓝调阴影。 */
+:root {
+  --font: "Noto Sans SC", sans-serif;
+  --mono: "JetBrains Mono", monospace;
+
+  --bg: #fafafa;
+  --bg-image: url("bg.jpg");
+  --bg-position: center bottom;
+
+  --text: #0f1115;
+  --text-2: #1f2937;
+  --text-3: #374151;
+  --text-4: #4b5563;
+  --muted: #6b7280;
+
+  --surface: rgba(255, 255, 255, 0.96);
+  --surface-card: rgba(255, 255, 255, 0.97);
+  --surface-pill: rgba(255, 255, 255, 0.92);
+  --surface-solid: #fff;
+  --surface-2: #f1f3f6;
+  --surface-3: #f3f4f6;
+  --line: #e5e7eb;
+  --line-soft: #f1f2f4;
+  --dot: #e5e7eb;
+  --shadow-rgb: 30, 64, 120;
+  --edge-rgb: 15, 17, 21;
+
+  --accent: #4176e6;
+  --accent-rgb: 65, 118, 230;
+  --accent-soft: #eef4ff;
+  --accent-ink: #1e3a8a;
+  --action: #17191d;
+  --action-text: #fff;
+  --success: #15803d;
+  --danger: #dc2626;
+  --warning: #b45309;
+  --tag-warn-bg: #fef3c7;
+  --tag-bad-bg: #fee2e2;
+  --tag-ok-bg: #dcfce7;
+  --tag-gray-bg: #eef0f3;
+
+  --code-bg: #0f1115;
+  --code-text: #e5e7eb;
+  --code-file: #9ca3af;
+  --code-comment: #6b7280;
+  --code-keyword: #93c5fd;
+  --code-hl-bg: rgba(250, 204, 21, 0.2);
+  --code-hl-text: #fde68a;
+
+  --cta-bg: linear-gradient(180deg, #2a2d33, #121418);
+  --cta-text: #fff;
+  --logo-shadow: drop-shadow(0 8px 16px rgba(180, 120, 0, 0.25));
+  --cursor-fill: #111;
+  --cursor-stroke: #fff;
+  --brand-top: 300px;
+  --brand-title-top: 420px;
+  --cta-top: 650px;
+  --brand-sub-top: 790px;
+}

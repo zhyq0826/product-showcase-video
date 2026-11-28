@@ -2,8 +2,9 @@
 name: product-promo-video
 description: >-
   Produces product promo videos end to end with HyperFrames (HTML to MP4) from
-  one request: scaffolds a ready project (shared theme.css/motion.js/brand.js,
-  local fonts, render queue), breaks down a reference style, writes shot lists
+  one request: scaffolds a ready project from an engine, a swappable style pack
+  (light or dark) and component kits (local fonts, render queue), breaks down
+  a reference style, writes shot lists
   for scene films, overview films, feature demos, launch teasers and
   before/after comparisons, prepares music/background/logo, builds and reviews
   a sample film, then batch-produces and queue-renders the rest. Ships a
@@ -23,15 +24,24 @@ product-promo-video/
 ├── SKILL.md                 # 本文件：流程、决策点、检查清单
 ├── film-types.md            # 片型目录：每种片子的镜头结构和默认时长
 ├── components.md            # 组件、动效接口、画面规则、常见坑
-├── template/                # 新工程骨架，由 new-project.sh 复制
-│   ├── assets/theme.css     # 共用样式
-│   ├── assets/motion.js     # 共用动效 createMotion
-│   ├── assets/brand.js      # 品牌设定：产品名、团队名、口号、按钮、logo、品牌色
+├── engine/                  # 引擎：和风格无关的部分
+│   ├── base.css             # 布局和通用组件，颜色全用变量
+│   ├── motion.js            # 动效 createMotion，组件包可往里加函数
+│   ├── brand.js             # 品牌设定模板：产品名、团队名、口号、按钮、logo、品牌色
 │   ├── film.html            # 新片子骨架（三个镜头 + 品牌卡）
 │   ├── render.sh            # 渲染入口，支持 all 排队渲染
 │   └── package.json、gitignore
+├── styles/<风格>/           # 风格包：tokens.css 配色卡、style.md、默认背景 bg.jpg
+│   ├── saas-light/          # 浅色（默认）
+│   └── midnight/            # 暗色
+├── kits/<组件包>/           # 组件包：kit.css + kit.js，按片子题材选用
+│   └── ai-agent/            # 执行步骤、代码弹层、人物胶囊、stepDone
 ├── scripts/                 # 直接执行，不用读源码
-│   ├── new-project.sh       # 建工程（可带 --example 复刻案例）
+│   ├── new-project.sh       # 建工程（--style、--kit、--example）
+│   ├── use-style.sh         # 给已有工程换风格
+│   ├── verify-styles.sh     # 标准样片在每个风格下检查、截帧
+│   ├── snapshot-films.sh    # 改共享代码前后各截一次帧
+│   ├── compare-frames.sh    # 对比两次截帧是否一致
 │   ├── new-film.sh          # 按模板建一支片子
 │   ├── reference-frames.sh  # 拆解参考片：截帧、联系表、导出原曲
 │   ├── make-background.sh   # 处理背景图，或生成默认背景
@@ -41,6 +51,8 @@ product-promo-video/
 └── examples/ai-workspace/   # 完整案例：虚构产品的 8 支片子 + 素材 + 设定
 ```
 
+- 工程的 `assets/theme.css` 和 `assets/motion.js` 是脚本按 `promo.conf`（`STYLE=`、`KITS=`）合成的，**不要手改**：theme.css = 风格的 `tokens.css` + `engine/base.css` + 各组件包 `kit.css` + 工程自己的 `assets/project.css`；motion.js = `engine/motion.js` + 各 `kit.js` + `assets/project.js`。
+- 边界：风格包只给变量赋值，不写组件；组件包只用变量，不写颜色值；片子只写自己的镜头，颜色只用变量（头像底色除外），这样同一支片子换风格不用改。变量表见 [components.md](components.md)。
 - 片型和镜头结构见 [film-types.md](film-types.md)；写 HTML 时查 [components.md](components.md)；完整案例和它的设定见 [examples/ai-workspace/README.md](examples/ai-workspace/README.md)。
 - HyperFrames 本身的细节（composition 约定、CLI 参数、禁用命令）以 `html-video-production` 技能为准，本技能不重复。没装这个技能时，看 [HyperFrames 官方仓库](https://github.com/heygen-com/hyperframes) 和 `npx hyperframes --help`。
 - 工程目录里有 `README.md` 或 `AGENTS.md` 时先读，项目约定优先于本技能。
@@ -101,12 +113,12 @@ flowchart TD
 
 | # | 问什么 | 选项示例 | 用户没给时的默认值 |
 |---|---|---|---|
-| 1 | 参考视频或风格 | 给链接或文件；极简 SaaS 产品片风；你定 | 极简 SaaS 产品片风：浅色背景、黑色粗体短句标题、重画简化界面、模拟鼠标点击、品牌卡收尾 |
+| 1 | 风格或参考视频 | 浅色 `saas-light`；暗色 `midnight`；给参考视频链接或文件；你定 | `saas-light`：浅色背景、黑色粗体短句标题、重画简化界面、模拟鼠标点击、品牌卡收尾。给了参考视频就按步骤 1 拆解后选最接近的风格包，差得多再新建风格包 |
 | 2 | 产品名、团队名、角色 | 产品全称（必填）；团队名；出场角色 | 产品名没给就**必须追问**，不能编；团队名用"团队名"占位，只在 `brand.js` 改一处；角色取产品的真实用户，提问的一般是业务方 |
 | 3 | 用真实案例还是虚构案例 | 真实案例（用户提供）；虚构但贴近真实；混合 | 混合：功能、按钮、字段名必须和源码或文档一致；ID、数据、结论可以编，片子之间前后一致，不出现真实用户信息 |
 | 4 | 要哪些片型、场景列表、每支时长 | 从 [film-types.md](film-types.md) 里勾选；或"按功能自动拆" | 1 支总宣（40 秒）+ 每个核心功能 1 支场景片（25.2 秒），最多 7 支；脚本写完后把片子清单给用户确认 |
 | 5 | 音乐 | 用参考视频原曲（版权已处理）；用户给音乐文件；先不要音乐 | 用户给了文件就用；否则先不放音乐（`new-film.sh` 会自动不加音轨），交付时提醒补，不擅自用没授权的原曲 |
-| 6 | 背景 | 默认浅色光晕；用户给图片；纯白 | 默认浅色光晕（`new-project.sh` 自动生成）；用户给图片时用 `make-background.sh` 处理 |
+| 6 | 背景 | 用风格包自带背景；用户给图片；纯色 | 用风格包自带的 `bg.jpg`（`new-project.sh` 自动复制）；用户给图片时用 `make-background.sh` 处理 |
 | 7 | logo | 用户给文件路径；只用文字 | 只显示产品名，`brand.js` 的 `logo` 留空，拿到文件只改一处 |
 | 8 | 品牌卡口号和按钮文字、品牌色 | 用户给；你定 | 从产品介绍里提一句讲结果的口号（句号结尾），按钮写"立即体验"，品牌色用默认蓝 |
 | 9 | 样片评审 | 通过，开始批量；要改（写下哪里）；只改文案；换风格 | **不能默认通过**。没有明确"通过"就停在这里，不做步骤 6、7 |
@@ -116,16 +128,19 @@ flowchart TD
 ## 步骤 0：建工程
 
 ```sh
-sh $SKILL/scripts/new-project.sh $P            # 新产品
+sh $SKILL/scripts/new-project.sh $P                                   # 新产品，默认 saas-light，不带组件包
+sh $SKILL/scripts/new-project.sh $P --style midnight --kit ai-agent   # 指定风格和组件包，--kit 可写多次
+sh $SKILL/scripts/use-style.sh $P midnight --assets                   # 已有工程换风格；--assets 连背景一起换
 ```
 
-脚本会：复制共享资产和渲染脚本、生成默认背景、`npm install`、从 npm 包里打包本地字体（Noto Sans SC 400/500/600/700，JetBrains Mono 400/600）和 GSAP。重复执行不会覆盖已改过的模板文件。
+脚本会：写 `promo.conf`、合成 `theme.css` 和 `motion.js`、复制 `brand.js` 和渲染脚本、复制风格包的背景、`npm install`、从 npm 包里打包本地字体（Noto Sans SC 400/500/600/700，JetBrains Mono 400/600）和 GSAP。重复执行只重新合成，不会覆盖已改过的 `brand.js`、背景和片子。组件包按片子题材选：AI 助手、执行过程、代码出处类的片子带 `ai-agent`。
 
 工程结构：
 
 ```
 $P/
-├── assets/          # 全片共享：theme.css、motion.js、brand.js、fonts、gsap、bg.jpg、音乐、logo
+├── promo.conf       # 风格和组件包
+├── assets/          # 全片共享：合成的 theme.css、motion.js，可改的 brand.js、project.css/js、bg.jpg、音乐、logo，打包的 fonts、gsap
 ├── films/<编号-名称>/index.html   # 一支片子一个文件；assets 是指向 ../../assets 的软链接
 ├── renders/         # 成片和联系表
 ├── docs/            # style.md 风格说明、script.md 脚本和镜头表
@@ -157,7 +172,9 @@ sh $SKILL/scripts/reference-frames.sh <参考视频> $P/docs/reference 4    # �
 - **文案**：讲结果还是讲功能名；有没有主动打消顾虑。
 - **音乐**：时长、节拍点时间（循环拼接要用）。
 
-没有参考片时，直接用模板自带的风格：开场标语，每个卖点一屏只讲一件事；黑色粗体短句标题，最多两行，句号断开；大圆角、柔和阴影、黑色胶囊按钮；模拟鼠标点击加涟漪；中段左右分栏换节奏；结尾品牌卡。风格和模板差得多时，改 `theme.css` 的变量和组件，不要每支片子各写一套。
+没有参考片时，直接用选定风格包的 `styles/<风格>/style.md`，共同的节奏是：开场标语，每个卖点一屏只讲一件事；粗体短句标题，最多两行，句号断开；大圆角、柔和阴影、胶囊按钮；模拟鼠标点击加涟漪；中段左右分栏换节奏；结尾品牌卡。
+
+参考片和现有风格包都差得多时，新建风格包：复制 `styles/saas-light/` 为 `styles/<新名字>/`，只改 `tokens.css` 里的值（变量一个都不能少），写 `style.md`，用 `make-background.sh` 生成 `bg.jpg`，然后跑 `sh $SKILL/scripts/verify-styles.sh <新名字>`，check 0 error、截帧逐张看过才算能用。只是这一个工程要的小调整，写进工程的 `assets/project.css`，不要改风格包。
 
 检查清单：
 
@@ -211,7 +228,7 @@ sh $SKILL/scripts/reference-frames.sh <参考视频> $P/docs/reference 4    # �
 | 素材 | 做法 | 验收 |
 |---|---|---|
 | 品牌设定 | 改 `assets/brand.js`：`product`、`team`、`title`、`cta`、`logo`、`accent` | 每个字段都填了或确认留空 |
-| 背景 | 默认的已生成。用户给图：`sh $SKILL/scripts/make-background.sh $P/assets/bg.jpg <原图> [叠色] [不透明度]` | 背景上放一行黑色粗体标题能看清；调色时一次只改一个参数，截图给用户比 |
+| 背景 | 风格包的默认背景已复制。用户给图：`sh $SKILL/scripts/make-background.sh $P/assets/bg.jpg <原图> [叠色] [不透明度]` | 背景上放一行标题（浅色风格黑字、暗色风格白字）能看清；调色时一次只改一个参数，截图给用户比 |
 | 配乐 | 文件放成 `assets/music.m4a`。片子比原曲长时：`sh $SKILL/scripts/loop-music.sh $P/assets/music.m4a $P/assets/music-long.m4a <最长片子秒数>`，交叉淡化默认 1.5 秒，最好落在节拍点上 | 接缝处听不出跳拍 |
 | logo | 复制为 `assets/logo.png`（透明底优先），`brand.js` 里 `logo: "assets/logo.png"` | 在背景上清楚 |
 
@@ -246,6 +263,7 @@ sh $SKILL/scripts/new-film.sh $P 02-recommend 25.2 "帖子为什么没上推荐"
 - [ ] 每个镜头一句标题，t=0 就有标题
 - [ ] 点击、打字、状态切换都用了 motion.js 的函数
 - [ ] 产品名、团队名没有写死在片子里
+- [ ] 片子的 `<style>` 和行内样式没有写死颜色，只用变量（头像底色除外）
 ```
 
 ## 步骤 5：检查
@@ -273,21 +291,24 @@ sh $SKILL/scripts/check-film.sh $P 02-recommend 3.2,11.6     # 额外看点击�
 
 ### 样片评审（决策点 9）
 
-先渲染样片（`cd $P && ./render.sh 02-recommend high`），再按步骤 8 从成片截帧。把成片路径和联系表发给用户，用 AskQuestion 问是否通过。没有明确"通过"就回到步骤 4。用户反馈里如果有全局设定（产品名、角色、团队名、配色、口号），立刻改 `brand.js` 或 `theme.css`，并记进 `docs/style.md`。
+先渲染样片（`cd $P && ./render.sh 02-recommend high`），再按步骤 8 从成片截帧。把成片路径和联系表发给用户，用 AskQuestion 问是否通过。没有明确"通过"就回到步骤 4。用户反馈里如果有全局设定（产品名、角色、团队名、配色、口号），立刻改 `brand.js`、换风格（`use-style.sh`）或改 `assets/project.css`，并记进 `docs/style.md`。
 
 ## 步骤 6：沉淀共享资产
 
 样片通过后，把它里面以后还会用到的东西挪进共享资产，后面每支片子只写自己的镜头。
 
-- 样片 `<style>` 里新写的组件，第二支片子也会用的，挪进 `assets/theme.css`。
-- 新写的动效组合（例如"弹窗打开再关闭"），挪进 `assets/motion.js` 的 `createMotion` 并返回，接口补进本工程的 `docs/style.md`。
-- 改完共享资产，样片重新检查、重新渲染，和通过的版本对比一致才算完成。
+- 样片 `<style>` 里新写的组件，第二支片子也会用的，挪进 `assets/project.css`（颜色只用变量）。
+- 新写的动效组合（例如"弹窗打开再关闭"），写进 `assets/project.js`，写法和 `kits/ai-agent/kit.js` 一样，用 `window.PROMO_KITS.push(...)` 往 `createMotion` 里加函数；接口补进本工程的 `docs/style.md`。
+- 改完重新合成：`sh $SKILL/scripts/new-project.sh $P --no-install`。
+- 别的产品也用得上的组件，做成新组件包 `kits/<名字>/`，而不是留在工程里。
+- 改共享资产前先截帧 `sh $SKILL/scripts/snapshot-films.sh $P /tmp/before`，改完再截到 `/tmp/after`，`sh $SKILL/scripts/compare-frames.sh /tmp/before /tmp/after` 通过才算完成。
 
 检查清单：
 
 ```
 - [ ] 样片里不再有其他片子也会用到的私有样式或动效
-- [ ] 样片用改过的共享资产重新渲染，和通过版本一致
+- [ ] 没有手改合成出的 theme.css、motion.js
+- [ ] compare-frames.sh 通过，样片和通过版本一致
 ```
 
 ## 步骤 7：批量做片子
@@ -332,4 +353,4 @@ sh $SKILL/scripts/video-frames.sh $P/renders/02-recommend.mp4 $P/renders/02-reco
 
 - 每支成片的路径、时长，以及联系表路径。
 - 用了哪些默认值（决策点里用户没回答的）。
-- 之后只需改一处的东西：`brand.js`（产品名、团队名、口号、logo、品牌色）、`assets/music*.m4a`、`assets/bg.jpg`；改完跑 `./render.sh all high` 重出全部片子。
+- 之后只需改一处的东西：`brand.js`（产品名、团队名、口号、logo、品牌色）、`assets/music*.m4a`、`assets/bg.jpg`、风格（`use-style.sh $P <风格> --assets`）；改完跑 `./render.sh all high` 重出全部片子。

@@ -1,0 +1,59 @@
+/* 风格 midnight：深色背景、白色粗体标题、深灰窗口、蓝紫强调色。适合开发者工具、AI 和技术类产品。 */
+:root {
+  --font: "Noto Sans SC", sans-serif;
+  --mono: "JetBrains Mono", monospace;
+
+  --bg: #0b0d12;
+  --bg-image: url("bg.jpg");
+  --bg-position: center bottom;
+
+  --text: #f3f4f6;
+  --text-2: #e5e7eb;
+  --text-3: #c7cbd3;
+  --text-4: #a1a7b3;
+  --muted: #8b93a1;
+
+  --surface: rgba(22, 25, 32, 0.94);
+  --surface-card: rgba(22, 25, 32, 0.96);
+  --surface-pill: rgba(30, 34, 43, 0.92);
+  --surface-solid: #1a1d25;
+  --surface-2: #262a34;
+  --surface-3: #262a34;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-soft: rgba(255, 255, 255, 0.06);
+  --dot: rgba(255, 255, 255, 0.18);
+  --shadow-rgb: 0, 0, 0;
+  --edge-rgb: 0, 0, 0;
+
+  --accent: #7c9cff;
+  --accent-rgb: 124, 156, 255;
+  --accent-soft: rgba(124, 156, 255, 0.16);
+  --accent-ink: #c7d4ff;
+  --action: #f3f4f6;
+  --action-text: #0b0d12;
+  --success: #4ade80;
+  --danger: #f87171;
+  --warning: #fbbf24;
+  --tag-warn-bg: rgba(251, 191, 36, 0.16);
+  --tag-bad-bg: rgba(248, 113, 113, 0.16);
+  --tag-ok-bg: rgba(74, 222, 128, 0.16);
+  --tag-gray-bg: rgba(255, 255, 255, 0.08);
+
+  --code-bg: #05070a;
+  --code-text: #e5e7eb;
+  --code-file: #8b93a1;
+  --code-comment: #6b7280;
+  --code-keyword: #a5b4fc;
+  --code-hl-bg: rgba(250, 204, 21, 0.18);
+  --code-hl-text: #fde68a;
+
+  --cta-bg: linear-gradient(180deg, #ffffff, #e5e7eb);
+  --cta-text: #0b0d12;
+  --logo-shadow: drop-shadow(0 8px 24px rgba(124, 156, 255, 0.35));
+  --cursor-fill: #f9fafb;
+  --cursor-stroke: #0b0d12;
+  --brand-top: 300px;
+  --brand-title-top: 420px;
+  --cta-top: 650px;
+  --brand-sub-top: 790px;
+}

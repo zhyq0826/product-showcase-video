@@ -32,6 +32,6 @@ awk -v title="$title" -v duration="$duration" -v shot="$shot" -v at2="$at2" -v a
     gsub(/\{\{TITLE\}\}/, title); gsub(/\{\{DURATION\}\}/, duration); gsub(/\{\{SHOT\}\}/, shot)
     gsub(/\{\{AT2\}\}/, at2); gsub(/\{\{AT3\}\}/, at3); gsub(/\{\{BRAND_AT\}\}/, brand_at)
     print
-  }' "$skill/template/film.html" > "$film/index.html"
+  }' "$skill/engine/film.html" > "$film/index.html"
 
 echo "已创建：$film/index.html（${duration} 秒，配乐：${music:-无}）"

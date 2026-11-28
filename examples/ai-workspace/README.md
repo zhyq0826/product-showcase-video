@@ -7,7 +7,10 @@
 ```sh
 sh scripts/new-project.sh ~/work/acme-promo --example ai-workspace
 cd ~/work/acme-promo && ./render.sh 02-recommend draft
+sh scripts/use-style.sh ~/work/acme-promo midnight --assets   # 可选：换成暗色风格
 ```
+
+`example.conf` 指定了风格 `saas-light` 和组件包 `ai-agent`。`02-recommend` 是标准样片：只用变量写颜色，`verify-styles.sh` 用它验证每个风格都能出片。其余片子还有写死的浅色，换成暗色时要逐支检查。
 
 素材都在 `assets/` 里，开箱即用：蓝天背景 `bg.jpg`、配乐 `music.m4a`（25.26 秒，25 秒以内的片子用）和 `music-long.m4a`（72.76 秒，首尾交叉淡化 1.5 秒拼三遍，长片子用）、占位 logo `logo.png`。
 
@@ -15,7 +18,7 @@ cd ~/work/acme-promo && ./render.sh 02-recommend draft
 
 | 决策点 | 设定 |
 |---|---|
-| 参考风格 | 极简 SaaS 产品片：浅色背景、黑色粗体短句标题、重画简化界面、模拟鼠标点击、品牌卡收尾 |
+| 参考风格 | 风格包 `saas-light`，极简 SaaS 产品片：浅色背景、黑色粗体短句标题、重画简化界面、模拟鼠标点击、品牌卡收尾 |
 | 产品名、团队名、角色 | 产品 Acme AI，团队"星球社区"，都在 `assets/brand.js` 配置；角色只有研发、推荐算法、运营、产品，提业务问题的一般是运营 |
 | 案例 | 虚构但前后一致：场景 2 和场景 4 共用帖子 #88231 和推荐过滤规则 |
 | 场景和时长 | 1 支总宣加 7 支场景片 |
