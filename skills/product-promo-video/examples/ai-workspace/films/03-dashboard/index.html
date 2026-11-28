@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Acme AI · 一句话，出一张数据看板</title>
+    <link rel="stylesheet" href="assets/fonts.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/brand.js"></script>
+    <script src="assets/motion.js"></script>
+    <link rel="stylesheet" href="assets/theme.css" />
+    <style>
+      .frame.top { align-items: flex-start; padding-top: 40px; }
+      .ask { margin-top: 22px; border-radius: 22px; padding: 26px 32px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 12px 30px rgba(15, 17, 21, 0.06); }
+      .ask h4 { margin: 0 0 8px; font-size: 30px; font-weight: 600; }
+      .q-row { display: flex; align-items: center; gap: 16px; margin-top: 18px; font-size: 27px; }
+      .q-label { width: 360px; color: #374151; }
+      .opt { position: relative; padding: 10px 24px; border-radius: 999px; font-size: 25px; background: #fff; box-shadow: 0 0 0 1.5px var(--line); }
+
+      .sql { margin-top: 20px; background: #0f1115; color: #e5e7eb; border-radius: 20px; padding: 22px 26px; font-family: var(--mono); font-size: 24px; line-height: 1.75; }
+      .sql .ln { display: block; padding: 0 12px; border-radius: 8px; white-space: pre; }
+      .sql .k { color: #93c5fd; }
+      .sql .s { color: #86efac; }
+
+      #s4 td { padding: 16px; }
+      td.rank { width: 90px; font-family: var(--mono); font-weight: 600; color: var(--muted); }
+      td.ttl { position: relative; font-weight: 500; }
+      td.author { width: 230px; color: var(--muted); font-size: 25px; }
+      td.num { width: 150px; text-align: right; font-family: var(--mono); font-weight: 600; }
+      #s4-r1 { position: relative; z-index: 5; }
+      .post-full {
+        position: absolute; left: 0; top: calc(100% + 6px); width: 760px; z-index: 40; padding: 22px 28px; border-radius: 20px;
+        background: #fff; box-shadow: 0 0 0 1px var(--line), 0 30px 70px rgba(15, 17, 21, 0.22); font-size: 28px; font-weight: 400; line-height: 1.55; color: #1f2937;
+      }
+      .post-full b { display: block; margin-bottom: 8px; font-size: 22px; font-weight: 600; color: var(--accent); }
+      .post-full small { display: block; margin-top: 10px; font-size: 22px; color: var(--muted); }
+      .foot { margin-top: 16px; font-size: 23px; color: var(--muted); }
+
+      .dash { margin-top: 22px; border-radius: 22px; padding: 24px 28px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 12px 30px rgba(15, 17, 21, 0.06); }
+      .dash-head { display: flex; align-items: center; gap: 14px; font-size: 22px; color: var(--muted); }
+      .dash-head b { font-size: 28px; color: var(--text); font-weight: 600; }
+      .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; }
+      .kpi { border-radius: 16px; background: #f6f8fb; padding: 14px 20px; font-size: 21px; color: var(--muted); }
+      .kpi b { display: block; margin-top: 4px; font-size: 40px; color: var(--text); font-weight: 600; letter-spacing: -0.01em; }
+      .kpi b.up { color: var(--success); }
+      .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+      .panel { border-radius: 16px; box-shadow: 0 0 0 1px var(--line); padding: 16px 20px; }
+      .panel h5 { margin: 0 0 6px; font-size: 22px; font-weight: 600; }
+      .bar-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 20px; }
+      .bar-name { width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #374151; }
+      .bar-track { flex: 1; }
+      .bar { height: 18px; border-radius: 9px; background: linear-gradient(90deg, #6d9bf5, #4176e6); transform-origin: left center; }
+      .bar-val { width: 64px; text-align: right; font-family: var(--mono); }
+      .trend { display: block; width: 100%; height: 214px; }
+
+      .lib { display: grid; grid-template-columns: 470px 1fr; gap: 28px; }
+      .lib h3 { margin: 0 0 14px; font-size: 32px; font-weight: 600; }
+      .file { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-radius: 16px; font-size: 25px; }
+      .file small { display: block; font-size: 20px; color: var(--muted); }
+      .file.on { background: #eef4ff; }
+      .fico { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 20px; font-weight: 600; flex: none; }
+      .detail { border-radius: 22px; padding: 26px 30px; box-shadow: 0 0 0 1px var(--line); }
+      .detail h4 { margin: 0; font-size: 30px; font-weight: 600; }
+      .detail .muted { margin: 8px 0 0; font-size: 21px; color: var(--muted); }
+      .mini { margin-top: 18px; border-radius: 16px; background: #f6f8fb; padding: 16px 20px; }
+      .mini-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .mini-kpis span { border-radius: 10px; background: #fff; padding: 8px 12px; font-size: 22px; font-weight: 600; }
+      .mini-kpis .up { color: var(--success); }
+      .mini-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+      .mini-charts > div { display: flex; flex-direction: column; justify-content: center; gap: 9px; }
+      .mini-charts i { display: block; height: 10px; border-radius: 5px; background: #6d9bf5; }
+      .mini-charts svg { display: block; width: 100%; height: 70px; }
+      .actions { display: flex; align-items: center; gap: 18px; margin-top: 22px; }
+      .btn { position: relative; padding: 14px 26px; border-radius: 14px; background: var(--action); color: #fff; font-size: 24px; }
+      .toast { font-size: 23px; color: var(--success); font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="25.2">
+
+      <!-- 镜头 1：说人话就行 -->
+      <section id="s1" class="clip scene" data-start="0" data-duration="3.2" data-track-index="1">
+        <div class="fill"></div>
+        <h1 id="s1-title" class="headline" style="top: 330px">说人话就行。</h1>
+        <div style="position:absolute; left:400px; right:400px; top:540px;">
+          <div class="who" id="s1-who" style="margin: 0 0 16px 8px; color: #1f2937;"><div class="avatar" style="background:#10b981">林</div>运营 · 小林</div>
+          <div class="composer" id="s1-composer">
+            <div class="txt" id="s1-typing">查一下今天评论数最多的 10 个帖子，给出帖子内容</div>
+            <div class="send">↑
+              <div class="cursor" data-cursor="s1"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 镜头 2：先对齐口径，再动手 -->
+      <section id="s2" class="clip scene" data-start="3.2" data-duration="3.7" data-track-index="1">
+        <div class="fill"></div>
+        <h1 id="s2-title" class="headline">先对齐口径，再动手。</h1>
+        <div class="frame">
+          <div class="window" id="s2-window">
+            <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><div class="scope">团队 · <b class="team-name"></b></div></div>
+            <div class="bubble">查一下今天评论数最多的 10 个帖子，给出帖子内容</div>
+            <div class="ask" id="s2-ask">
+              <h4>开始之前，先确认两个口径：</h4>
+              <div class="q-row"><span class="q-label">「今天」从什么时候算？</span>
+                <span class="opt" id="s2-o1">北京时间 0 点起<div class="cursor" data-cursor="s2a"></div></span>
+                <span class="opt">最近 24 小时</span>
+              </div>
+              <div class="q-row"><span class="q-label">已删除的评论算不算？</span>
+                <span class="opt" id="s2-o2">不含已删除<div class="cursor" data-cursor="s2b"></div></span>
+                <span class="opt">包含</span>
+              </div>
+            </div>
+            <div class="done-row" id="s2-ok"><span class="tick">✓</span>口径已确认，开始查询</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 镜头 3：直接查团队数据 -->
+      <section id="s3" class="clip scene" data-start="6.9" data-duration="3.8" data-track-index="1">
+        <div class="fill"></div>
+        <h1 id="s3-title" class="headline">直接查团队数据。</h1>
+        <div class="frame">
+          <div class="window" id="s3-window">
+            <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><div class="scope">团队 · <b class="team-name"></b> · 口径：北京时间 0 点起 · 不含已删除</div></div>
+            <div class="steps" style="margin-top:0">
+              <div class="step" id="s3-step"><div class="ico data" data-g="◆"></div>调用「社区数据」执行 SQL <span class="tag ok" id="s3-ro">只读</span><div class="status" style="width:170px"><span class="st-run">执行中…</span><span class="st-done">✓ 返回 10 行</span></div></div>
+            </div>
+            <div class="sql">
+              <span class="ln" id="s3-l1"><span class="k">SELECT</span> p.id, p.title, p.author, <span class="k">COUNT</span>(c.id) <span class="k">AS</span> comments</span>
+              <span class="ln" id="s3-l2"><span class="k">FROM</span> posts p <span class="k">JOIN</span> comments c <span class="k">ON</span> c.post_id = p.id</span>
+              <span class="ln" id="s3-l3"><span class="k">WHERE</span> c.created_at &gt;= <span class="s">'2026-11-26 00:00 +08:00'</span></span>
+              <span class="ln" id="s3-l4">  <span class="k">AND</span> c.deleted = <span class="k">false</span></span>
+              <span class="ln" id="s3-l5"><span class="k">GROUP BY</span> p.id <span class="k">ORDER BY</span> comments <span class="k">DESC LIMIT</span> 10;</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 镜头 4：榜单和原文，一次给全 -->
+      <section id="s4" class="clip scene" data-start="10.7" data-duration="4.2" data-track-index="1">
+        <div class="fill"></div>
+        <h1 id="s4-title" class="headline">榜单和原文，一次给全。</h1>
+        <div class="frame top">
+          <div class="window" id="s4-window">
+            <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><div class="scope">团队 · <b class="team-name"></b> · 今天评论数 Top 10</div></div>
+            <table style="margin-top:0">
+              <thead><tr><th>排名</th><th>标题</th><th>作者</th><th style="text-align:right">评论数</th></tr></thead>
+              <tbody>
+                <tr id="s4-r1"><td class="rank">01</td><td class="ttl">周末带娃去哪儿？北京 10 个免费去处<div class="cursor" data-cursor="s4" style="left:58%; top:62%"></div>
+                  <div class="post-full" id="s4-full" data-layout-allow-overlap><b>帖子全文</b>半年来周末带娃去过的 10 个地方，全部免费，附交通和停车攻略。<small>@遛娃的阿哲 · 1,284 条评论</small></div>
+                </td><td class="author">@遛娃的阿哲</td><td class="num">1,284</td></tr>
+                <tr id="s4-r2"><td class="rank">02</td><td class="ttl">第一次养猫，踩过的 7 个坑</td><td class="author">@橘子不吃鱼</td><td class="num">1,036</td></tr>
+                <tr id="s4-r3"><td class="rank">03</td><td class="ttl">公司楼下的煎饼摊，今天没出摊</td><td class="author">@打工人小周</td><td class="num">912</td></tr>
+                <tr id="s4-r4"><td class="rank">04</td><td class="ttl">你们老家过年都吃什么？</td><td class="author">@北方的南瓜</td><td class="num">877</td></tr>
+                <tr id="s4-r5"><td class="rank">05</td><td class="ttl">晒晒我做的第一个木工小凳</td><td class="author">@木头先生</td><td class="num">803</td></tr>
+              </tbody>
+            </table>
+            <div class="foot" id="s4-foot">… 共 10 条 · 来源 社区数据 · posts / comments</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 镜头 5：再说一句，变成看板 -->
+      <section id="s5" class="clip scene" data-start="14.9" data-duration="4.5" data-track-index="1">
+        <div class="fill"></div>
+        <h1 id="s5-title" class="headline">再说一句，变成看板。</h1>
+        <div class="frame top">
+          <div class="window" id="s5-window">
+            <div class="composer" style="height:84px; font-size:28px; box-shadow: 0 0 0 1px var(--line);">
+              <div class="txt" id="s5-typing">做成看板，加上近 7 天的评论趋势</div>
+              <div class="send" style="width:56px;height:56px;font-size:26px">↑
+                <div class="cursor" data-cursor="s5"></div>
+              </div>
+            </div>
+            <div class="dash" id="s5-dash">
+              <div class="dash-head"><b>今日评论 Top 10 看板</b>dashboard.html</div>
+              <div class="kpis">
+                <div class="kpi" id="s5-k1">今日评论<b>4.2 万</b></div>
+                <div class="kpi" id="s5-k2">Top 10 评论合计<b>9,418</b></div>
+                <div class="kpi" id="s5-k3">较昨日<b class="up">+13.5%</b></div>
+              </div>
+              <div class="charts">
+                <div class="panel">
+                  <h5>评论数 Top 5</h5>
+                  <div class="bar-row"><span class="bar-name">周末带娃去哪儿？</span><div class="bar-track"><div class="bar" style="width:100%"></div></div><span class="bar-val">1,284</span></div>
+                  <div class="bar-row"><span class="bar-name">第一次养猫</span><div class="bar-track"><div class="bar" style="width:80.7%"></div></div><span class="bar-val">1,036</span></div>
+                  <div class="bar-row"><span class="bar-name">楼下的煎饼摊</span><div class="bar-track"><div class="bar" style="width:71%"></div></div><span class="bar-val">912</span></div>
+                  <div class="bar-row"><span class="bar-name">老家过年吃什么</span><div class="bar-track"><div class="bar" style="width:68.3%"></div></div><span class="bar-val">877</span></div>
+                  <div class="bar-row"><span class="bar-name">木工小凳</span><div class="bar-track"><div class="bar" style="width:62.5%"></div></div><span class="bar-val">803</span></div>
+                </div>
+                <div class="panel">
+                  <h5>近 7 天评论数（万）</h5>
+                  <svg class="trend" viewBox="0 0 520 214">
+                    <g stroke="#eef0f3" stroke-width="1.5">
+                      <line x1="20" y1="46" x2="510" y2="46" /><line x1="20" y1="96" x2="510" y2="96" /><line x1="20" y1="146" x2="510" y2="146" />
+                    </g>
+                    <polyline id="s5-line" pathLength="1000" points="30,138 105,113 180,155 255,97 330,80 405,88 480,47" fill="none" stroke="#4176e6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1000" />
+                    <circle id="s5-dot" cx="480" cy="47" r="9" fill="#4176e6" stroke="#fff" stroke-width="3" />
+                    <text id="s5-dot-label" x="470" y="24" font-size="20" font-weight="600" fill="#0f1115" text-anchor="end">4.2 万</text>
+                    <g font-size="19" fill="#6b7280" text-anchor="middle" data-layout-ignore>
+                      <text x="30" y="200">11/20</text><text x="105" y="200">11/21</text><text x="180" y="200">11/22</text><text x="255" y="200">11/23</text><text x="330" y="200">11/24</text><text x="405" y="200">11/25</text><text x="480" y="200">今天</text>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 镜头 6：发给老板，点开就看 -->
+      <section id="s6" class="clip scene" data-start="19.4" data-duration="2.8" data-track-index="1">
+        <div class="fill"></div>
+        <h1 id="s6-title" class="headline">发给老板，点开就看。</h1>
+        <div class="frame">
+          <div class="window" id="s6-window">
+            <div class="lib">
+              <div>
+                <h3>产物库</h3>
+                <div class="file on"><div class="fico" style="background:linear-gradient(135deg,#60a5fa,#2563eb)">▦</div><div>dashboard.html<small>刚刚 · 48 KB</small></div></div>
+                <div class="file"><div class="fico" style="background:linear-gradient(135deg,#34d399,#059669)">≡</div><div>top10-posts.csv<small>刚刚 · 6 KB</small></div></div>
+                <div class="file"><div class="fico" style="background:linear-gradient(135deg,#fb923c,#ea580c)">¶</div><div>帖子排查记录.md<small>昨天 · 3 KB</small></div></div>
+              </div>
+              <div class="detail">
+                <h4>dashboard.html</h4>
+                <p class="muted">今日评论看板 / dashboard.html</p>
+                <p class="muted"><span class="swap"><span id="s6-private">48 KB · 刚刚 · 仅自己可见</span><span id="s6-shared">48 KB · 刚刚 · 已分享 · 1 个有效链接</span></span></p>
+                <div class="mini">
+                  <div class="mini-kpis"><span>4.2 万</span><span>9,418</span><span class="up">+13.5%</span></div>
+                  <div class="mini-charts">
+                    <div><i style="width:100%"></i><i style="width:81%"></i><i style="width:71%"></i><i style="width:63%"></i></div>
+                    <svg viewBox="0 0 200 70"><polyline points="6,48 38,38 70,58 102,32 134,24 166,28 194,8" fill="none" stroke="#4176e6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </div>
+                </div>
+                <div class="actions">
+                  <div class="btn" id="s6-btn"><span class="swap"><span id="s6-create">创建分享链接</span><span id="s6-copy">复制分享链接</span></span>
+                    <div class="cursor" data-cursor="s6"></div>
+                  </div>
+                  <span class="toast" id="s6-toast">✓ 分享链接已复制</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 镜头 7：品牌卡 -->
+      <section id="s7" class="clip scene" data-start="22.2" data-duration="3" data-track-index="1" data-brand="s7" data-sub="说人话 · 查数据 · 出看板"></section>
+
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const { ease, enter, leave, typeIn, click, swap, brandOutro } = createMotion(tl);
+      const pick = (selector, at) =>
+        tl.to(selector, { backgroundColor: "#17191d", color: "#ffffff", boxShadow: "0 0 0 1.5px #17191d", duration: 0.2 }, at);
+
+      // 镜头 1
+      tl.from("#s1-title", { scale: 1.04, duration: 1.2, ease: "power2.out" }, 0);
+      enter(["#s1-who", "#s1-composer"], 0.4, { y: 60, duration: 0.5, stagger: 0.08 });
+      typeIn("#s1-typing", 0.8, 1.3);
+      click("s1", 2.5);
+      leave(["#s1-title", "#s1-who", "#s1-composer"], 2.75);
+
+      // 镜头 2
+      enter("#s2-title", 3.25, { y: 40 });
+      enter("#s2-window", 3.35, { y: 60, scale: 0.97, duration: 0.7 });
+      enter("#s2-ask", 3.8, { y: 24, duration: 0.5 });
+      click("s2a", 4.7);
+      pick("#s2-o1", 4.75);
+      tl.to("#s2a-cursor", { opacity: 0, duration: 0.15 }, 5.05);
+      click("s2b", 5.55);
+      pick("#s2-o2", 5.6);
+      enter("#s2-ok", 5.95, { y: 12, duration: 0.4 });
+      leave(["#s2-title", "#s2 .frame > *"], 6.6);
+
+      // 镜头 3
+      enter("#s3-title", 6.95, { y: 40 });
+      enter("#s3-window", 7.05, { y: 60, scale: 0.97, duration: 0.7 });
+      tl.fromTo("#s3-ro", { scale: 1 }, { scale: 1.18, duration: 0.18, yoyo: true, repeat: 1 }, 7.75);
+      enter(["#s3-l1", "#s3-l2", "#s3-l3", "#s3-l4", "#s3-l5"], 7.9, { y: 10, duration: 0.3, stagger: 0.22 });
+      tl.to(["#s3-l3", "#s3-l4"], { backgroundColor: "rgba(250, 204, 21, 0.2)", duration: 0.35 }, 9.1);
+      swap("#s3 .st-run", "#s3 .st-done", 9.55);
+      leave(["#s3-title", "#s3 .frame > *"], 10.4);
+
+      // 镜头 4
+      enter("#s4-title", 10.75, { y: 40 });
+      enter("#s4-window", 10.85, { y: 40, duration: 0.6 });
+      enter(["#s4-r1", "#s4-r2", "#s4-r3", "#s4-r4", "#s4-r5"], 11.2, { y: 14, duration: 0.35, stagger: 0.1 });
+      enter("#s4-foot", 11.8, { y: 10, duration: 0.4 });
+      click("s4", 12.55);
+      tl.to("#s4-r1", { backgroundColor: "#eef4ff", duration: 0.2 }, 12.6);
+      tl.from("#s4-full", { opacity: 0, y: 20, scale: 0.96, duration: 0.45, ease: "back.out(1.6)" }, 12.7);
+      leave(["#s4-title", "#s4 .frame > *"], 14.6);
+
+      // 镜头 5
+      enter("#s5-title", 14.95, { y: 40 });
+      enter("#s5-window", 15.05, { y: 40, duration: 0.6 });
+      typeIn("#s5-typing", 15.4, 0.8);
+      click("s5", 16.35);
+      enter("#s5-dash", 16.6, { y: 40, scale: 0.98, duration: 0.6 });
+      enter(["#s5-k1", "#s5-k2", "#s5-k3"], 16.85, { y: 16, duration: 0.4, stagger: 0.1 });
+      tl.from("#s5 .bar", { scaleX: 0, duration: 0.6, stagger: 0.08, ease }, 17.1);
+      tl.from("#s5-line", { strokeDashoffset: 1000, duration: 1.1, ease: "power2.inOut" }, 17.15);
+      tl.from(["#s5-dot", "#s5-dot-label"], { opacity: 0, duration: 0.3 }, 18.2);
+      leave(["#s5-title", "#s5 .frame > *"], 19.1);
+
+      // 镜头 6
+      enter("#s6-title", 19.45, { y: 40 });
+      enter("#s6-window", 19.55, { y: 50, scale: 0.97, duration: 0.6 });
+      click("s6", 20.6);
+      swap("#s6-create", "#s6-copy", 20.65);
+      swap("#s6-private", "#s6-shared", 20.7);
+      enter("#s6-toast", 20.8, { y: 0, x: -12, duration: 0.35 });
+      leave(["#s6-title", "#s6 .frame > *"], 21.9);
+
+      // 镜头 7
+      brandOutro("s7", 22.2, 25.2);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

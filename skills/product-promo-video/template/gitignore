@@ -1,0 +1,8 @@
+node_modules/
+.hyperframes/
+renders/
+assets/fonts/
+assets/fonts.css
+assets/gsap.min.js
+*.log
+.DS_Store

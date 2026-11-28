@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Acme AI · 白板，把发帖流程画清楚</title>
+    <link rel="stylesheet" href="assets/fonts.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/brand.js"></script>
+    <script src="assets/motion.js"></script>
+    <link rel="stylesheet" href="assets/theme.css" />
+    <style>
+      .split { position: relative; display: flex; width: 1620px; height: 724px; }
+      .chat, .board { background: rgba(255, 255, 255, 0.97); box-shadow: 0 30px 80px rgba(30, 64, 120, 0.18), 0 0 0 1px rgba(15, 17, 21, 0.06); }
+      .chat { position: relative; width: 470px; border-radius: 28px 0 0 28px; display: flex; flex-direction: column; padding: 24px 26px; border-right: 1px solid var(--line); }
+      .board { position: relative; flex: 1; border-radius: 0 28px 28px 0; display: flex; flex-direction: column; }
+
+      .chat .win-bar { margin-bottom: 16px; padding-bottom: 16px; }
+      .msgs { flex: 1; overflow: hidden; }
+      .chat .bubble { max-width: 400px; font-size: 24px; padding: 14px 20px; }
+      .chat .steps { margin-top: 16px; padding: 4px 18px; }
+      .chat .step { font-size: 22px; gap: 12px; padding: 12px 0; }
+      .chat .ico { width: 36px; height: 36px; font-size: 18px; border-radius: 10px; }
+      .chat .status { width: 90px; font-size: 20px; }
+      .chat .done-row { margin-top: 14px; font-size: 22px; }
+      .chat .composer { height: 80px; font-size: 22px; padding: 0 12px 0 22px; box-shadow: 0 0 0 1px var(--line); }
+      .chat .composer .txt { position: relative; overflow: hidden; }
+      .chat .composer .txt span.line { display: block; white-space: nowrap; }
+      .chat .composer .txt span.over { position: absolute; left: 0; top: 0; }
+      .chat .send { width: 52px; height: 52px; font-size: 24px; }
+
+      .bhead { display: flex; align-items: center; gap: 16px; height: 84px; padding: 0 26px; border-bottom: 1px solid var(--line); }
+      .bico { width: 42px; height: 42px; border-radius: 12px; background: #b45309 linear-gradient(135deg, #f59e0b, #b45309); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+      .btitle { font-size: 26px; font-weight: 600; }
+      .bstate { font-size: 21px; color: var(--muted); }
+      .bactions { margin-left: auto; display: flex; gap: 12px; }
+      .bbtn { position: relative; padding: 10px 20px; border-radius: 12px; font-size: 21px; box-shadow: 0 0 0 1px var(--line); background: #fff; }
+      .bbtn.primary { background: var(--action); color: #fff; box-shadow: none; }
+      .bbtn.muted { color: #4b5563; background: #f3f4f6; }
+      .bbtn.danger { color: var(--danger); }
+
+      .canvas { position: relative; flex: 1; border-radius: 0 0 28px 0; overflow: hidden; background: radial-gradient(circle, #d9dde3 1.4px, transparent 1.6px) 0 0 / 28px 28px; }
+      .canvas-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--muted); font-size: 24px; }
+      .canvas-empty strong { font-size: 30px; color: #374151; }
+      #flow-svg { position: absolute; left: 40px; top: 28px; width: 1060px; height: 520px; overflow: visible; }
+      .flow text { font-family: var(--font); }
+      .node-text { font-size: 24px; font-weight: 500; fill: #111827; }
+      .edge-label { font-size: 19px; fill: #6b7280; }
+
+      .dialog-dim { position: absolute; inset: 0; background: rgba(15, 17, 21, 0.18); }
+      .dialog { position: absolute; left: 50%; top: 50%; width: 620px; margin: -190px 0 0 -310px; border-radius: 22px; background: #fff; padding: 28px 32px; box-shadow: 0 30px 80px rgba(15, 17, 21, 0.3); }
+      .dialog h4 { margin: 0; font-size: 30px; font-weight: 600; }
+      .dialog .ctx { margin: 6px 0 0; font-size: 21px; color: var(--muted); }
+      .dialog p { margin: 16px 0 0; font-size: 23px; color: #374151; }
+      .dialog .field { margin-top: 16px; height: 56px; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); padding: 0 18px; display: flex; align-items: center; font-family: var(--mono); font-size: 21px; color: #1f2937; }
+      .dialog .acts { display: flex; justify-content: flex-end; gap: 12px; margin-top: 22px; }
+
+      .mini-browser { position: absolute; right: 34px; bottom: 30px; width: 660px; border-radius: 20px; background: #fff; overflow: hidden; box-shadow: 0 30px 70px rgba(15, 17, 21, 0.3), 0 0 0 1px var(--line); }
+      .mini-bar { display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: #f3f4f6; font-size: 20px; color: #4b5563; }
+      .mini-url { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background: #fff; border-radius: 999px; padding: 6px 16px; font-family: var(--mono); font-size: 18px; }
+      .mini-browser svg { display: block; width: 660px; height: 324px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="25.2">
+
+      <!-- 镜头 1-6 共用同一个对话 + 白板窗口，标题随镜头切换 -->
+      <section id="wb" class="clip scene" data-start="0" data-duration="22.2" data-track-index="1">
+        <div class="fill"></div>
+        <h1 id="h1" class="headline">边聊边画。</h1>
+        <h1 id="h2" class="headline">一句话。</h1>
+        <h1 id="h3" class="headline">读完代码，再画图。</h1>
+        <h1 id="h4" class="headline">每个图形都能改。</h1>
+        <h1 id="h5" class="headline">让 AI 改一处，别的不动。</h1>
+        <h1 id="h6" class="headline">新同学，一看就懂。</h1>
+
+        <div class="frame">
+          <div class="split" id="split">
+            <div class="chat" id="chat">
+              <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><div class="scope">团队 · <b class="team-name"></b></div></div>
+              <div class="msgs">
+                <div id="msgs-inner">
+                  <div class="bubble" id="m-q1">按 community-server 的代码，画一下发帖流程</div>
+                  <div class="steps">
+                    <div class="step" id="st1"><div class="ico code" data-g="⌕"></div>读取发帖接口<div class="status"><span class="st-run">执行中…</span><span class="st-done">✓ 完成</span></div></div>
+                    <div class="step" id="st2"><div class="ico file" data-g="▤"></div>读取审核模块<div class="status"><span class="st-run">执行中…</span><span class="st-done">✓ 完成</span></div></div>
+                    <div class="step" id="st3"><div class="ico skill" data-g="✎"></div>在白板上画流程图<div class="status"><span class="st-run">执行中…</span><span class="st-done">✓ 完成</span></div></div>
+                  </div>
+                  <div class="done-row" id="m-done"><span class="tick">✓</span>已画好 9 个节点</div>
+                  <div class="bubble" id="m-q2" style="margin-top:22px">把没进推荐的三条路标红</div>
+                  <div class="done-row" id="m-done2"><span class="tick">✓</span>只改了这 3 条路，其余不变</div>
+                </div>
+              </div>
+              <div class="composer" id="composer">
+                <div class="txt"><span class="line" id="c-t1">按 community-server 的代码，画一下发帖流程</span><span class="line over" id="c-t2">把没进推荐的三条路标红</span></div>
+                <div class="send">↑
+                  <div class="cursor" data-cursor="c1"></div>
+                  <div class="cursor" data-cursor="c2"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="board" id="board">
+              <div class="bhead">
+                <div class="bico" data-g="▱"></div>
+                <div><div class="btitle">发帖流程</div><div class="bstate"><span class="swap"><span id="sv1">已保存</span><span id="sv-dirty">待保存</span><span id="sv2">已保存</span></span></div></div>
+                <div class="bactions">
+                  <div class="bbtn">全屏编辑</div>
+                  <div class="bbtn" id="btn-share">分享<div class="cursor" data-cursor="sh1"></div></div>
+                  <div class="bbtn muted">保存</div>
+                </div>
+              </div>
+              <div class="canvas">
+                <div class="canvas-empty" id="empty"><strong>空白白板</strong><span>在对话里描述要画的内容，例如「把退款审批画成流程图」。</span></div>
+                <svg id="flow-svg" viewBox="0 0 1060 520">
+                  <defs>
+                    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563" /></marker>
+                    <marker id="arw-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626" /></marker>
+                  </defs>
+                  <g id="flow" class="flow"></g>
+                </svg>
+                <div class="cursor" data-cursor="drag" style="left:972px; top:308px"></div>
+
+                <div id="share-layer">
+                  <div class="dialog-dim"></div>
+                  <div class="dialog" id="dialog">
+                    <h4>分享白板</h4>
+                    <p class="ctx">发帖流程</p>
+                    <p>持有链接的人可以查看最新已保存的白板。</p>
+                    <div class="field" id="link">ai.acme.example/whiteboard/s/9fK2c7Qx</div>
+                    <div class="acts">
+                      <div class="bbtn danger" id="btn-revoke">撤销链接</div>
+                      <div class="bbtn">关闭</div>
+                      <div class="bbtn primary" id="btn-main"><span class="swap"><span id="b-gen">生成公开链接</span><span id="b-copy">复制链接</span><span id="b-copied">已复制</span></span>
+                        <div class="cursor" data-cursor="sh2"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mini-browser" id="mini" data-layout-allow-overlap data-layout-allow-occlusion>
+                  <div class="mini-bar"><div class="dots"><i></i><i></i><i></i></div><div class="mini-url">ai.acme.example/whiteboard/s/9fK2c7Qx</div><span class="tag gray">只读 · 未登录</span></div>
+                  <svg viewBox="-20 -10 1100 540"><use href="#flow" /></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 镜头 7：品牌卡 -->
+      <section id="s7" class="clip scene" data-start="22.2" data-duration="3" data-track-index="1" data-brand="s7" data-sub="边聊边画 · 随手改 · 一键分享"></section>
+
+    </div>
+
+    <script>
+      const SVG = "http://www.w3.org/2000/svg";
+      const COLORS = {
+        start: ["#dbeafe", "#2563eb"],
+        decide: ["#fff7ed", "#c2410c"],
+        plain: ["#ffffff", "#374151"],
+        good: ["#dcfce7", "#15803d"],
+        gray: ["#f3f4f6", "#6b7280"],
+      };
+      // 发帖流程：和场景 2 的三个原因一一对应
+      const NODES = [
+        { id: "A", label: "用户提交帖子", x: 130, y: 90, kind: "start" },
+        { id: "B", label: "机审 · 敏感词", x: 390, y: 90, kind: "decide", diamond: true },
+        { id: "E", label: "入库发布", x: 650, y: 90, kind: "plain" },
+        { id: "F", label: "推荐过滤规则", x: 650, y: 270, kind: "decide", diamond: true },
+        { id: "G", label: "推荐候选池", x: 930, y: 270, kind: "good" },
+        { id: "C", label: "人工复审", x: 390, y: 270, kind: "decide", diamond: true },
+        { id: "D", label: "通知作者修改", x: 130, y: 270, kind: "plain" },
+        { id: "H", label: "仅关注页可见", x: 650, y: 450, kind: "plain" },
+        { id: "I", label: "已撤回下架", x: 930, y: 90, kind: "gray" },
+      ];
+      const EDGES = [
+        { id: "AB", d: "M230,90 L283,90" },
+        { id: "BE", d: "M497,90 L548,90", label: "通过", lx: 522, ly: 76 },
+        { id: "EF", d: "M650,125 L650,218" },
+        { id: "FG", line: [757, 270, 828, 270], label: "通过", lx: 790, ly: 256 },
+        { id: "BC", d: "M390,142 L390,218", label: "命中", lx: 420, ly: 186 },
+        { id: "CD", d: "M283,270 L232,270", label: "驳回", lx: 258, ly: 256 },
+        { id: "FH", d: "M650,322 L650,413", label: "命中", lx: 680, ly: 372 },
+        { id: "EI", d: "M752,90 L828,90", label: "作者撤回", lx: 790, ly: 76, dashed: true },
+        { id: "CE", d: "M445,243 Q525,236 585,127", label: "通过", lx: 540, ly: 214 },
+        { id: "DA", d: "M130,233 L130,127", label: "重新提交", lx: 140, ly: 186, anchor: "start" },
+      ];
+
+      function el(tag, attrs, parent) {
+        const node = document.createElementNS(SVG, tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+        parent.appendChild(node);
+        return node;
+      }
+
+      function drawFlow() {
+        const flow = document.getElementById("flow");
+        for (const e of EDGES) {
+          const g = el("g", { id: `e-${e.id}` }, flow);
+          const common = { class: "edge-path", fill: "none", stroke: "#4b5563", "stroke-width": 3, "stroke-linecap": "round" };
+          if (e.dashed) common["stroke-dasharray"] = "10 9";
+          else common.pathLength = 1000;
+          if (e.line) {
+            const [x1, y1, x2, y2] = e.line;
+            el("line", { ...common, id: `p-${e.id}`, x1, y1, x2, y2 }, g);
+          } else el("path", { ...common, id: `p-${e.id}`, d: e.d }, g);
+          if (e.label) el("text", { class: "edge-label", x: e.lx, y: e.ly, "text-anchor": e.anchor || "middle" }, g).textContent = e.label;
+        }
+        for (const n of NODES) {
+          const g = el("g", { id: `n-${n.id}` }, flow);
+          const [fill, stroke] = COLORS[n.kind];
+          const shape = { class: "node-shape", fill, stroke, "stroke-width": 2.5 };
+          if (n.diamond) el("polygon", { ...shape, points: `${n.x},${n.y - 52} ${n.x + 107},${n.y} ${n.x},${n.y + 52} ${n.x - 107},${n.y}` }, g);
+          else el("rect", { ...shape, x: n.x - 100, y: n.y - 35, width: 200, height: 70, rx: 14 }, g);
+          el("text", { id: `t-${n.id}`, class: "node-text", x: n.x, y: n.y + 8, "text-anchor": "middle" }, g).textContent = n.label;
+        }
+        const g = document.getElementById("n-G");
+        el("text", { id: "t-G2", class: "node-text", x: 930, y: 278, "text-anchor": "middle" }, g).textContent = "进入推荐候选池";
+        const sel = el("g", { id: "sel" }, g);
+        el("rect", { x: 822, y: 227, width: 216, height: 86, rx: 6, fill: "none", stroke: "#4176e6", "stroke-width": 2, "stroke-dasharray": "6 5" }, sel);
+        for (const [x, y] of [[822, 227], [1038, 227], [822, 313], [1038, 313]]) el("rect", { x: x - 6, y: y - 6, width: 12, height: 12, fill: "#fff", stroke: "#4176e6", "stroke-width": 2 }, sel);
+      }
+
+      drawFlow();
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const { ease, enter, leave, typeIn, tap, click, swap, stepDone, brandOutro } = createMotion(tl);
+      const headline = (id, at, until) => {
+        enter(`#${id}`, at, { y: 40 });
+        leave(`#${id}`, until);
+      };
+      const drawEdge = (id, at, marker = "url(#arw)") => {
+        const solid = !document.getElementById(`p-${id}`).hasAttribute("stroke-dasharray");
+        if (solid) {
+          tl.set(`#p-${id}`, { attr: { "stroke-dasharray": 1000 } }, 0);
+          tl.from(`#p-${id}`, { strokeDashoffset: 1000, duration: 0.35, ease: "power1.inOut" }, at);
+        } else tl.from(`#p-${id}`, { opacity: 0, duration: 0.35 }, at);
+        tl.from(`#e-${id} .edge-label`, { opacity: 0, duration: 0.25 }, at + 0.2);
+        tl.set(`#p-${id}`, { attr: { "marker-end": marker } }, at + 0.35);
+      };
+      const markRed = (edge, node, at) => {
+        tl.to(`#p-${edge}`, { stroke: "#dc2626", duration: 0.35 }, at);
+        tl.set(`#p-${edge}`, { attr: { "marker-end": "url(#arw-red)" } }, at);
+        tl.to(`#n-${node} .node-shape`, { fill: "#fee2e2", stroke: "#dc2626", duration: 0.35 }, at);
+        tl.to(`#e-${edge} .edge-label`, { fill: "#dc2626", duration: 0.35 }, at);
+      };
+
+      // 镜头 1：边聊边画（0 - 2.6）
+      tl.from("#h1", { scale: 1.04, duration: 1.2, ease: "power2.out" }, 0);
+      leave("#h1", 2.4);
+      tl.from("#chat", { opacity: 0, x: 120, duration: 0.7, ease }, 0.3);
+      tl.from("#board", { opacity: 0, x: -120, duration: 0.7, ease }, 0.3);
+      tl.set(["#m-q1", "#msgs-inner .steps", "#m-done", "#m-q2", "#m-done2", "#flow", "#share-layer", "#mini", "#t-G2", "#sel"], { opacity: 0 }, 0);
+
+      // 镜头 2：一句话（2.6 - 4.6）
+      headline("h2", 2.65, 4.4);
+      tl.set("#c-t2", { opacity: 0 }, 0);
+      typeIn("#c-t1", 2.8, 1.0);
+      click("c1", 4.0);
+      tl.set("#c1-cursor", { opacity: 0 }, 4.3);
+      tl.set("#c-t1", { opacity: 0 }, 4.15);
+      tl.to("#m-q1", { opacity: 1, duration: 0.01 }, 4.15);
+      tl.from("#m-q1", { y: 20, duration: 0.4, ease }, 4.15);
+
+      // 镜头 3：读完代码，再画图（4.6 - 10.2）
+      headline("h3", 4.65, 10.0);
+      tl.to("#msgs-inner .steps", { opacity: 1, duration: 0.01 }, 4.75);
+      stepDone("st1", 4.8);
+      stepDone("st2", 5.4);
+      enter("#st3", 6.0, { y: 14, duration: 0.4 });
+      tl.to("#empty", { opacity: 0, duration: 0.3 }, 5.9);
+      tl.to("#flow", { opacity: 1, duration: 0.01 }, 6.05);
+      NODES.forEach((n, i) => tl.from(`#n-${n.id}`, { opacity: 0, y: -28, duration: 0.4, ease: "back.out(1.6)" }, 6.1 + i * 0.22));
+      ["AB", "BE", "EF", "FG", "BC", "CD", "FH", "EI", "CE"].forEach((id, i) => drawEdge(id, 6.45 + i * 0.22));
+      drawEdge("DA", 8.75);
+      swap("#st3 .st-run", "#st3 .st-done", 9.2);
+      tl.to("#m-done", { opacity: 1, duration: 0.01 }, 9.45);
+      tl.from("#m-done", { y: 12, duration: 0.4, ease }, 9.45);
+
+      // 镜头 4：每个图形都能改（10.2 - 13.6）
+      headline("h4", 10.25, 13.4);
+      tl.from("#drag-cursor", { x: 260, y: 170, opacity: 0, duration: 0.55, ease: "power2.out" }, 10.35);
+      tap("drag", 10.95);
+      tl.to("#sel", { opacity: 1, duration: 0.1 }, 10.98);
+      swap("#sv1", "#sv-dirty", 11.05);
+      tl.to(["#n-G", "#drag-cursor"], { y: 130, duration: 0.65, ease: "power2.inOut" }, 11.15);
+      tl.to("#p-FG", { attr: { x2: 828, y2: 400 }, duration: 0.65, ease: "power2.inOut" }, 11.15);
+      tap("drag", 12.0);
+      tap("drag", 12.18);
+      swap("#t-G", "#t-G2", 12.35);
+      tl.to(["#sel", "#drag-cursor"], { opacity: 0, duration: 0.25 }, 13.2);
+
+      // 镜头 5：让 AI 改一处，别的不动（13.6 - 17.0）
+      headline("h5", 13.65, 16.8);
+      tl.to("#c-t2", { opacity: 1, duration: 0.01 }, 13.85);
+      typeIn("#c-t2", 13.9, 0.6);
+      click("c2", 14.75);
+      tl.set(["#c-t2", "#c2-cursor"], { opacity: 0 }, 15.0);
+      tl.to("#m-q2", { opacity: 1, duration: 0.01 }, 14.9);
+      tl.from("#m-q2", { y: 20, duration: 0.4, ease }, 14.9);
+      markRed("CD", "D", 15.3);
+      markRed("FH", "H", 15.45);
+      markRed("EI", "I", 15.6);
+      tl.to("#m-done2", { opacity: 1, duration: 0.01 }, 15.95);
+      tl.from("#m-done2", { y: 12, duration: 0.4, ease }, 15.95);
+
+      // 镜头 6：新同学，一看就懂（17.0 - 22.2）
+      headline("h6", 17.05, 21.9);
+      click("sh1", 17.6);
+      tl.set("#sh1-cursor", { opacity: 0 }, 17.85);
+      tl.to("#share-layer", { opacity: 1, duration: 0.25 }, 17.75);
+      tl.from("#dialog", { y: 24, scale: 0.97, duration: 0.4, ease }, 17.75);
+      tl.set(["#link", "#btn-revoke"], { opacity: 0 }, 0);
+      click("sh2", 18.55);
+      swap("#sv-dirty", "#sv2", 18.6);
+      swap("#b-gen", "#b-copy", 18.7);
+      tl.to(["#link", "#btn-revoke"], { opacity: 1, duration: 0.3 }, 18.8);
+      tap("sh2", 19.35);
+      swap("#b-copy", "#b-copied", 19.4);
+      tl.to("#share-layer", { opacity: 0, duration: 0.3 }, 19.95);
+      tl.to("#mini", { opacity: 1, duration: 0.01 }, 20.1);
+      tl.from("#mini", { x: 160, y: 40, duration: 0.6, ease }, 20.1);
+      leave(["#split"], 21.9);
+
+      // 镜头 7：品牌卡
+      brandOutro("s7", 22.2, 25.2);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Acme AI · 总宣</title>
+    <link rel="stylesheet" href="assets/fonts.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/brand.js"></script>
+    <script src="assets/motion.js"></script>
+    <link rel="stylesheet" href="assets/theme.css" />
+    <style>
+      .float-card { position: absolute; display: flex; align-items: center; gap: 14px; padding: 16px 24px 16px 16px; border-radius: 20px; background: rgba(255, 255, 255, 0.95); box-shadow: 0 18px 40px rgba(30, 64, 120, 0.14); font-size: 26px; }
+      .open-composer { position: absolute; left: 460px; right: 460px; top: 560px; }
+      .open-composer .ph { color: var(--muted); }
+      .pill { position: absolute; left: 50%; top: 600px; transform: translateX(-50%); }
+
+      .app { position: relative; width: 1560px; height: 724px; padding: 0; display: flex; flex-direction: column; }
+      .app .win-bar { height: 72px; margin: 0; padding: 0 34px; }
+      .ws-tabs { position: relative; margin-left: auto; display: flex; gap: 8px; }
+      .ws-tab { position: relative; z-index: 1; width: 120px; height: 46px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #4b5563; }
+      .ws-ind { position: absolute; left: 0; top: 0; width: 120px; height: 46px; border-radius: 12px; background: #eef4ff; box-shadow: inset 0 0 0 1.5px #c7d7f8; }
+      .body { position: relative; flex: 1; }
+      .pane { position: absolute; inset: 0; padding: 26px 40px; }
+      .pane .bubble { font-size: 26px; }
+      .pane .steps { margin-top: 18px; padding: 4px 24px; }
+      .pane .step { font-size: 24px; padding: 11px 0; }
+      .pane .answer { margin-top: 18px; padding: 22px 30px; }
+      .pane .answer h3 { font-size: 30px; }
+      .pane .answer p { font-size: 24px; margin-top: 10px; }
+      .plain-tag { font-size: 19px; color: #4b5563; margin-top: 14px; }
+
+      .files-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+      .file { border-radius: 16px; box-shadow: 0 0 0 1px var(--line); padding: 18px 20px; font-size: 21px; display: flex; align-items: center; gap: 14px; background: #fff; }
+      .term { border-radius: 18px; background: #0f1115; color: #e5e7eb; font-family: var(--mono); font-size: 22px; line-height: 1.8; padding: 22px 28px; height: 300px; }
+      .term .p { color: #86efac; }
+
+      .result { display: flex; align-items: center; gap: 24px; }
+      .big-ico { width: 84px; height: 84px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 40px; color: #fff; flex: none; }
+      .big-ico::before { content: attr(data-g); }
+      .meta-line { font-size: 22px; color: #4b5563; margin-top: 6px; }
+      .doc { display: flex; gap: 26px; align-items: flex-start; }
+      .doc-page { width: 360px; height: 230px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 14px 30px rgba(15, 17, 21, 0.08); padding: 20px 22px; transform-origin: left center; }
+      .doc-page h4 { margin: 0 0 12px; font-size: 22px; }
+      .doc-page i { display: block; height: 10px; border-radius: 5px; background: #e5e7eb; margin-top: 12px; }
+      .src { position: relative; display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 6px 14px; border-radius: 10px; background: #eef4ff; color: #1d4ed8; font-size: 21px; font-weight: 600; }
+      .snippet { position: absolute; left: 0; top: calc(100% + 14px); width: 760px; z-index: 30; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 24px 60px rgba(15, 17, 21, 0.2); padding: 18px 24px; font-size: 20px; line-height: 1.6; color: #1f2937; font-weight: 400; }
+      .snippet .pfile { font-size: 17px; color: var(--muted); margin-bottom: 6px; }
+      .snippet mark { background: #fef3c7; color: #92400e; padding: 0 4px; border-radius: 4px; }
+
+      .wb { display: grid; grid-template-columns: 440px 1fr; gap: 26px; height: 100%; }
+      .wb-chat { border-radius: 18px; box-shadow: 0 0 0 1px var(--line); background: #fbfcfd; padding: 20px; position: relative; }
+      .wb-chat .bubble { font-size: 22px; max-width: 380px; }
+      .wb-chat .plain-tag { position: absolute; left: 20px; bottom: 20px; }
+      .board { position: relative; border-radius: 18px; box-shadow: 0 0 0 1px var(--line); background: #fff linear-gradient(90deg, rgba(15, 17, 21, 0.04) 1px, transparent 1px) 0 0 / 28px 28px; overflow: hidden; }
+      .node { position: absolute; width: 200px; height: 84px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 600; color: #1f2937; background: #fff; border: 3px dashed #9ca3af; }
+      .node .neat { position: absolute; inset: -3px; border-radius: 16px; border: 3px solid #4176e6; background: #eef4ff; }
+      .node span { position: relative; }
+      .wb-arrows { position: absolute; inset: 0; }
+
+      .hub { position: absolute; left: 0; right: 0; top: 300px; height: 640px; }
+      .hub-node { position: absolute; display: flex; align-items: center; gap: 18px; padding: 22px 30px; border-radius: 24px; background: rgba(255, 255, 255, 0.96); box-shadow: 0 24px 60px rgba(30, 64, 120, 0.18); font-size: 30px; font-weight: 600; }
+      .hub-node small { display: block; font-size: 21px; font-weight: 400; color: #4b5563; }
+      .hub-lines { position: absolute; inset: 0; }
+      .ctx { position: absolute; width: 440px; padding: 22px 26px; border-radius: 22px; background: rgba(255, 255, 255, 0.96); box-shadow: 0 20px 50px rgba(30, 64, 120, 0.16); }
+      .ctx strong { display: flex; align-items: center; gap: 14px; font-size: 28px; }
+      .ctx p { margin: 10px 0 0; font-size: 21px; color: #4b5563; font-family: var(--mono); }
+      .ctx .lit { position: absolute; inset: 0; border-radius: 22px; box-shadow: 0 0 0 3px #15803d; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="39">
+
+      <!-- 镜头 1-8 共用同一个场景：开场漂浮卡片、个人工作区窗口、团队上下文连线 -->
+      <section id="ov" class="clip scene" data-start="0" data-duration="36" data-track-index="1">
+        <div class="fill"></div>
+        <h1 id="h1" class="headline">每个人，一个懂工作的 AI 助手。</h1>
+        <h1 id="h2" class="headline">独立空间，开箱就能用。</h1>
+        <h1 id="h3" class="headline">不配置，也是一个好用的大模型。</h1>
+        <h1 id="h4" class="headline">一句话，会议室订好了。</h1>
+        <h1 id="h5" class="headline">纪要，直接写进在线文档。</h1>
+        <h1 id="h6" class="headline">业务历史，翻知识库就知道。</h1>
+        <h1 id="h7" class="headline">想法说不清？画出来。</h1>
+        <h1 id="h8" class="headline">接上团队上下文，它就懂你的业务。</h1>
+
+        <!-- 镜头 1：开场 -->
+        <div id="intro">
+          <div class="float-card" id="fc1" style="left:300px; top:330px"><div class="ico data" data-g="◷"></div>日程</div>
+          <div class="float-card" id="fc2" style="right:300px; top:320px"><div class="ico file" data-g="▤"></div>文档</div>
+          <div class="float-card" id="fc3" style="left:380px; top:760px"><div class="ico skill" data-g="✎"></div>白板</div>
+          <div class="float-card" id="fc4" style="right:360px; top:770px"><div class="ico code" data-g="⌘"></div>代码</div>
+          <div class="composer open-composer" id="oc"><span class="txt ph">有什么可以帮你？</span><div class="send">↑</div></div>
+        </div>
+        <div class="person pill" id="pill"><div class="avatar" style="background:#b45309">周</div>产品 · 小周</div>
+
+        <div class="frame">
+          <div class="window app" id="win">
+            <div class="win-bar">
+              <div class="dots"><i></i><i></i><i></i></div><div class="scope">Acme AI · <b>小周的工作区</b></div>
+              <div class="ws-tabs"><div class="ws-ind" id="ind"></div><div class="ws-tab">对话</div><div class="ws-tab">文件</div><div class="ws-tab">终端</div></div>
+            </div>
+            <div class="body">
+              <div class="pane" id="p-files">
+                <div class="files-list">
+                  <div class="file"><div class="ico file" data-g="▤"></div>需求草稿.md</div>
+                  <div class="file"><div class="ico data" data-g="◆"></div>评审数据.xlsx</div>
+                  <div class="file"><div class="ico code" data-g="⌘"></div>prototype.html</div>
+                  <div class="file"><div class="ico skill" data-g="✦"></div>周报.md</div>
+                </div>
+              </div>
+              <div class="pane" id="p-term">
+                <div class="term"><span class="p">xiaozhou@workspace</span> ~ $ ls<br />需求草稿.md  评审数据.xlsx  prototype.html  周报.md<br /><span class="p">xiaozhou@workspace</span> ~ $ _</div>
+              </div>
+
+              <div class="pane" id="c1">
+                <div class="bubble" id="c1-q">帮我把这段需求改得更清楚：新人发的帖子没人看，想让推荐多给点曝光。</div>
+                <div class="answer" id="c1-a">
+                  <h3>改写后的需求</h3>
+                  <p id="c1-l1">背景：新作者的首帖发布后 24 小时内曝光偏低。</p>
+                  <p id="c1-l2">目标：新作者首帖 24 小时曝光提升 20%。</p>
+                  <p id="c1-l3">范围：只调整推荐冷启动策略，不改审核流程。</p>
+                </div>
+                <div class="plain-tag" id="c1-tag">普通对话 · 未接入团队上下文</div>
+              </div>
+
+              <div class="pane" id="c2">
+                <div class="bubble">明天下午 3 点约产品评审，订一间 6 人会议室</div>
+                <div class="steps">
+                  <div class="step" id="c2-s1"><div class="ico skill" data-g="✦"></div>使用技能 <code>calendar</code><div class="status"><span class="st-run">执行中…</span><span class="st-done">✓ 完成</span></div></div>
+                  <div class="step" id="c2-s2"><div class="ico data" data-g="◷"></div>查询 6 位参会人明天下午的闲忙<div class="status"><span class="st-run">执行中…</span><span class="st-done">✓ 完成</span></div></div>
+                  <div class="step" id="c2-s3"><div class="ico code" data-g="⌂"></div>预订 15:00 - 16:00 的 6 人会议室<div class="status"><span class="st-run">执行中…</span><span class="st-done">✓ 完成</span></div></div>
+                </div>
+                <div class="answer result" id="c2-a"><div class="big-ico" data-g="✓" style="background:#15803d"></div><div><h3>日程已创建 · 会议室 A302</h3><div class="meta-line">明天 15:00 - 16:00 · 产品评审 · 6 人已邀请</div></div></div>
+              </div>
+
+              <div class="pane" id="c3">
+                <div class="bubble">把刚才的评审纪要写成在线文档</div>
+                <div class="steps">
+                  <div class="step" id="c3-s1"><div class="ico skill" data-g="✦"></div>使用技能 <code>online-doc</code> · 新建文档<div class="status"><span class="st-run">执行中…</span><span class="st-done">✓ 完成</span></div></div>
+                </div>
+                <div class="answer doc" id="c3-a">
+                  <div class="doc-page" id="c3-page"><h4>产品评审纪要</h4><i style="width:90%"></i><i style="width:76%"></i><i style="width:84%"></i><i style="width:60%"></i></div>
+                  <div><h3>产品评审纪要</h3><div class="meta-line">在线文档 · 已创建</div><div class="meta-line">结论 3 条 · 待办 4 项 · 负责人已标注</div></div>
+                </div>
+              </div>
+
+              <div class="pane" id="c4">
+                <div class="bubble">推荐流去年为什么改版？</div>
+                <div class="steps">
+                  <div class="step" id="c4-s1"><div class="ico data" data-g="◆"></div>调用「知识库 / 项目管理」搜索文档<div class="status"><span class="st-run">执行中…</span><span class="st-done">✓ 完成</span></div></div>
+                </div>
+                <div class="answer" id="c4-a">
+                  <h3>为了解决新内容曝光不足</h3>
+                  <p>老版本按历史互动排序，新作者的帖子很难进入推荐；改版后加入冷启动流量池。</p>
+                  <div class="src" id="c4-src">《推荐改版复盘 2025》<div class="cursor" data-cursor="k1"></div>
+                    <div class="snippet" id="c4-snip"><div class="pfile">知识库 · 推荐组空间</div>改版前，新作者首帖 24 小时平均曝光仅为老作者的 <mark>18%</mark>，<mark>新作者 7 日留存</mark>持续下降。</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pane" id="c5">
+                <div class="wb">
+                  <div class="wb-chat">
+                    <div class="bubble" id="c5-q">把这几个框整理成结构图</div>
+                    <div class="plain-tag" id="c5-tag">✓ 已整理为 4 个节点、3 条连线</div>
+                  </div>
+                  <div class="board" id="board">
+                    <svg class="wb-arrows" viewBox="0 0 1010 560">
+                      <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4176e6" /></marker></defs>
+                      <path class="arr" d="M245 280 L285 280" stroke="#4176e6" stroke-width="4" marker-end="url(#ah)" pathLength="100" />
+                      <path class="arr" d="M485 280 L525 280" stroke="#4176e6" stroke-width="4" marker-end="url(#ah)" pathLength="100" />
+                      <path class="arr" d="M725 280 L765 280" stroke="#4176e6" stroke-width="4" marker-end="url(#ah)" pathLength="100" />
+                    </svg>
+                    <div class="node" id="n1" style="left:45px; top:238px"><i class="neat"></i><span>用户反馈</span></div>
+                    <div class="node" id="n2" style="left:285px; top:238px"><i class="neat"></i><span>需求评审</span></div>
+                    <div class="node" id="n3" style="left:525px; top:238px"><i class="neat"></i><span>排期开发</span></div>
+                    <div class="node" id="n4" style="left:765px; top:238px"><i class="neat"></i><span>上线复盘</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 对话面板的输入框和"对话"标签的鼠标 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 镜头 8：接上团队上下文 -->
+        <div class="hub" id="hub" data-layout-allow-overlap>
+          <svg class="hub-lines" viewBox="0 0 1920 640">
+            <path id="l0" d="M510 120 L770 120" stroke="#4176e6" stroke-width="5" fill="none" pathLength="100" />
+            <path id="l1" d="M960 170 L960 230 L480 230 L480 290" stroke="#15803d" stroke-width="4" fill="none" pathLength="100" />
+            <path id="l2" d="M960 170 L960 290" stroke="#15803d" stroke-width="4" fill="none" pathLength="100" />
+            <path id="l3" d="M960 170 L960 230 L1440 230 L1440 290" stroke="#15803d" stroke-width="4" fill="none" pathLength="100" />
+          </svg>
+          <div class="hub-node" id="me" style="left:200px; top:62px; width:310px"><div class="avatar" style="background:#b45309">周</div><div>小周的助手<small>Acme AI</small></div></div>
+          <div class="hub-node" id="team" style="left:770px; top:62px; width:380px"><img src="assets/logo.png" alt="" style="width:64px;height:64px" /><div>团队 · <span class="team-name"></span><small>团队上下文</small></div></div>
+          <div class="ctx" id="x1" style="left:290px; top:300px; width:380px"><i class="lit"></i><strong><div class="ico code" data-g="⌘"></div>团队代码</strong><p>community-server<br />recommend-service</p></div>
+          <div class="ctx" id="x2" style="left:770px; top:300px; width:380px"><i class="lit"></i><strong><div class="ico data" data-g="◆"></div>团队数据</strong><p>社区数据（只读）</p></div>
+          <div class="ctx" id="x3" style="left:1250px; top:300px; width:380px"><i class="lit"></i><strong><div class="ico skill" data-g="✦"></div>团队技能</strong><p>team-context</p></div>
+        </div>
+      </section>
+
+      <!-- 镜头 9：品牌卡 -->
+      <section id="s9" class="clip scene" data-start="36" data-duration="3" data-track-index="1" data-brand="s9" data-sub="个人工作区 · 办公协作 · 团队上下文"></section>
+
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const { ease, enter, leave, typeIn, click, swap, stepDone, brandOutro } = createMotion(tl);
+      const TAB_STEP = 128;
+      const headline = (id, at, until) => {
+        enter(`#${id}`, at, { y: 40 });
+        leave(`#${id}`, until);
+      };
+      const show = (selector, at, vars = {}) => {
+        tl.to(selector, { opacity: 1, duration: 0.01 }, at);
+        tl.from(selector, { y: 16, duration: 0.4, ease, ...vars }, at);
+      };
+      const hide = (selector, at) => tl.to(selector, { opacity: 0, duration: 0.25 }, at);
+      const pane = (id, at, until) => {
+        tl.to(id, { opacity: 1, duration: 0.3 }, at);
+        hide(id, until);
+      };
+
+      tl.set(["#pill", "#win", "#p-files", "#p-term", "#c1", "#c2", "#c3", "#c4", "#c5", "#c1-a", "#c1-tag", "#c2-a", "#c3-a", "#c4-a", "#c4-snip", "#c5-tag", "#hub", ".node .neat", ".arr"], { opacity: 0 }, 0);
+
+      // 镜头 1：每个人，一个懂工作的 AI 助手（0 - 4.0）
+      tl.from("#h1", { scale: 1.04, duration: 1.2, ease: "power2.out" }, 0);
+      leave("#h1", 3.8);
+      enter("#oc", 0.4, { y: 40, duration: 0.7 });
+      ["#fc1", "#fc2", "#fc3", "#fc4"].forEach((id, i) => {
+        enter(id, 0.8 + i * 0.18, { y: 30, duration: 0.6 });
+        tl.to(id, { y: i % 2 ? 14 : -14, duration: 1.6, ease: "sine.inOut", yoyo: true, repeat: 1 }, 1.4 + i * 0.1);
+      });
+      hide("#intro", 3.8);
+
+      // 镜头 2：独立空间，开箱就能用（4.0 - 7.0）
+      headline("h2", 4.05, 6.8);
+      show("#pill", 4.1, { scale: 0.8, y: 0 });
+      hide("#pill", 4.75);
+      tl.to("#win", { opacity: 1, duration: 0.2 }, 4.75);
+      tl.from("#win", { scale: 0.25, y: 140, duration: 0.7, ease }, 4.75);
+      tl.to("#p-files", { opacity: 1, duration: 0.2 }, 5.25);
+      tl.set("#ind", { x: TAB_STEP }, 5.25);
+      hide("#p-files", 5.9);
+      tl.to("#ind", { x: 2 * TAB_STEP, duration: 0.35, ease: "power2.inOut" }, 5.9);
+      tl.to("#p-term", { opacity: 1, duration: 0.2 }, 6.05);
+      hide("#p-term", 6.7);
+      tl.to("#ind", { x: 0, duration: 0.35, ease: "power2.inOut" }, 6.7);
+
+      // 镜头 3：不配置，也是一个好用的大模型（7.0 - 11.0）
+      headline("h3", 7.05, 10.8);
+      pane("#c1", 7.0, 10.9);
+      typeIn("#c1-q", 7.2, 0.9);
+      show("#c1-a", 8.3);
+      typeIn("#c1-l1", 8.5, 0.6);
+      typeIn("#c1-l2", 9.1, 0.5);
+      typeIn("#c1-l3", 9.6, 0.6);
+      show("#c1-tag", 10.2, { y: 6 });
+
+      // 镜头 4：一句话，会议室订好了（11.0 - 16.0）
+      headline("h4", 11.05, 15.8);
+      pane("#c2", 11.15, 15.9);
+      stepDone("c2-s1", 11.7);
+      stepDone("c2-s2", 12.4);
+      stepDone("c2-s3", 13.1);
+      show("#c2-a", 14.0);
+      tl.from("#c2-a .big-ico", { scale: 0, rotation: -30, duration: 0.5, ease: "back.out(2.2)" }, 14.1);
+
+      // 镜头 5：纪要，直接写进在线文档（16.0 - 20.0）
+      headline("h5", 16.05, 19.8);
+      pane("#c3", 16.15, 19.9);
+      stepDone("c3-s1", 16.6);
+      show("#c3-a", 17.5);
+      tl.from("#c3-page", { rotationY: 80, transformPerspective: 900, duration: 0.7, ease }, 17.6);
+
+      // 镜头 6：业务历史，翻知识库就知道（20.0 - 25.0）
+      headline("h6", 20.05, 24.8);
+      pane("#c4", 20.15, 24.9);
+      stepDone("c4-s1", 20.6);
+      show("#c4-a", 21.4);
+      click("k1", 22.7);
+      tl.set("#k1-cursor", { opacity: 0 }, 22.95);
+      tl.to("#c4-snip", { opacity: 1, duration: 0.25 }, 22.8);
+      tl.from("#c4-snip", { y: -10, scale: 0.97, duration: 0.4, ease }, 22.8);
+
+      // 镜头 7：想法说不清？画出来（25.0 - 30.0）
+      headline("h7", 25.05, 29.8);
+      pane("#c5", 25.15, 29.9);
+      const rough = [
+        ["#n1", { x: 40, y: -150, rotation: -7 }],
+        ["#n2", { x: -60, y: 120, rotation: 5 }],
+        ["#n3", { x: 70, y: -90, rotation: 9 }],
+        ["#n4", { x: -40, y: 150, rotation: -4 }],
+      ];
+      rough.forEach(([id, vars]) => tl.set(id, vars, 0));
+      enter(["#n1", "#n2", "#n3", "#n4"], 25.4, { y: "+=20", duration: 0.4, stagger: 0.15 });
+      show("#c5-q", 26.4);
+      rough.forEach(([id], i) => {
+        tl.to(id, { x: 0, y: 0, rotation: 0, duration: 0.7, ease: "power3.inOut" }, 27.0 + i * 0.08);
+        tl.to(`${id} .neat`, { opacity: 1, duration: 0.3 }, 27.5 + i * 0.08);
+      });
+      tl.to(".arr", { opacity: 1, duration: 0.01 }, 27.9);
+      tl.fromTo(".arr", { attr: { "stroke-dasharray": "0 100" } }, { attr: { "stroke-dasharray": "100 0" }, duration: 0.4, stagger: 0.15 }, 27.9);
+      show("#c5-tag", 28.6, { y: 6 });
+      leave("#win", 29.9);
+
+      // 镜头 8：接上团队上下文，它就懂你的业务（30.0 - 36.0）
+      headline("h8", 30.05, 35.7);
+      tl.to("#hub", { opacity: 1, duration: 0.01 }, 30.3);
+      enter("#me", 30.3, { x: -60, y: 0 });
+      enter("#team", 30.6, { x: 60, y: 0 });
+      tl.fromTo("#l0", { attr: { "stroke-dasharray": "0 100" } }, { attr: { "stroke-dasharray": "100 0" }, duration: 0.6, ease: "power2.inOut" }, 31.1);
+      ["1", "2", "3"].forEach((n, i) => {
+        const at = 31.9 + i * 0.45;
+        tl.fromTo(`#l${n}`, { attr: { "stroke-dasharray": "0 100" } }, { attr: { "stroke-dasharray": "100 0" }, duration: 0.4 }, at);
+        enter(`#x${n}`, at + 0.25, { y: 24, duration: 0.45 });
+        tl.from(`#x${n} .lit`, { opacity: 0, scale: 1.08, duration: 0.4, ease }, at + 0.55);
+      });
+      leave("#hub", 35.7);
+
+      // 镜头 9：品牌卡
+      brandOutro("s9", 36, 39);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Acme AI · 技能广场</title>
+    <link rel="stylesheet" href="assets/fonts.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/brand.js"></script>
+    <script src="assets/motion.js"></script>
+    <link rel="stylesheet" href="assets/theme.css" />
+    <style>
+      .app { position: relative; width: 1560px; height: 724px; padding: 0; display: flex; flex-direction: column; }
+      .app .win-bar { height: 72px; margin: 0; padding: 0 34px; }
+      .body { position: relative; flex: 1; }
+      .panel { position: absolute; inset: 0; padding: 22px 36px; }
+      .btn { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border-radius: 14px; font-size: 21px; background: #fff; box-shadow: 0 0 0 1px var(--line); white-space: nowrap; }
+      .btn.primary { background: var(--action); color: #fff; box-shadow: none; }
+
+      .p-head { display: flex; align-items: baseline; gap: 18px; height: 46px; }
+      .p-head h2 { margin: 0; font-size: 32px; font-weight: 600; }
+      .team-line { position: relative; font-size: 21px; color: #374151; }
+      .team-line u { position: absolute; left: 0; right: 0; bottom: -6px; height: 3px; border-radius: 2px; background: var(--success); text-decoration: none; transform-origin: left center; }
+      .toolbar { display: flex; align-items: center; margin-top: 16px; }
+      .tabs { position: relative; display: flex; gap: 8px; }
+      .tab { position: relative; z-index: 1; width: 160px; height: 50px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #4b5563; }
+      .tab-ind { position: absolute; left: 0; top: 0; width: 160px; height: 50px; border-radius: 14px; background: #eef4ff; box-shadow: inset 0 0 0 1.5px #c7d7f8; }
+      .search { position: relative; margin-left: auto; width: 440px; height: 50px; border-radius: 14px; box-shadow: 0 0 0 1px var(--line); background: #fff; display: flex; align-items: center; gap: 10px; padding: 0 18px; font-size: 21px; }
+      .search .ph { color: var(--muted); }
+      .search .ico-s::before { content: "⌕"; color: var(--muted); font-size: 24px; }
+      .cats { position: absolute; left: 36px; top: 150px; display: flex; gap: 10px; }
+      .cat { position: relative; padding: 7px 16px; border-radius: 12px; font-size: 19px; color: #374151; background: #f3f4f6; }
+      .cat .sel { position: absolute; inset: 0; border-radius: 12px; background: #e0ecff; box-shadow: inset 0 0 0 1.5px #93b4f5; }
+      .cat span { position: relative; }
+      .grid { position: absolute; left: 36px; right: 36px; top: 212px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+      .grid.top { top: 150px; }
+      .sk { position: relative; border-radius: 18px; padding: 18px 22px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 8px 22px rgba(15, 17, 21, 0.05); }
+      .sk strong { display: block; font-size: 23px; font-weight: 600; }
+      .sk p { margin: 8px 0 0; font-size: 18px; line-height: 1.5; color: #4b5563; height: 54px; overflow: hidden; }
+      .tags { display: flex; gap: 8px; margin-top: 10px; }
+      .tags i { font-style: normal; font-size: 16px; padding: 2px 10px; border-radius: 8px; background: #f3f4f6; color: #4b5563; }
+      .sk-meta { margin-top: 10px; font-size: 17px; color: var(--muted); }
+      .sk-meta code { font-family: var(--mono); color: #374151; margin-left: 8px; }
+      .sk footer { display: flex; align-items: center; margin-top: 12px; font-size: 17px; color: #4b5563; }
+      .act { margin-left: auto; position: relative; width: 34px; height: 34px; }
+      .act > span { position: absolute; inset: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 600; }
+      .act .add { background: var(--action); color: #fff; }
+      .act .ok { background: #dcfce7; color: var(--success); }
+      .empty { position: absolute; left: 36px; right: 36px; top: 250px; text-align: center; }
+      .empty p { margin: 0; font-size: 24px; color: #4b5563; }
+      .empty .btn { margin-top: 18px; }
+      .notice { position: absolute; left: 36px; top: 520px; font-size: 21px; color: var(--success); font-weight: 600; }
+      #grid-found .sk, #grid-team .sk { box-shadow: 0 0 0 2px #4176e6, 0 16px 36px rgba(65, 118, 230, 0.16); }
+
+      .refs { margin-top: 10px; }
+      .ref { display: inline-block; font-size: 16px; padding: 3px 12px; border-radius: 8px; background: #eef4ff; color: #1d4ed8; }
+      .zip { position: absolute; right: 60px; top: 10px; z-index: 30; padding: 10px 18px; border-radius: 14px; background: #fff; box-shadow: 0 12px 30px rgba(15, 17, 21, 0.18); font-family: var(--mono); font-size: 19px; color: #1f2937; }
+      #ov, #pv, #pv2, #ov-team { position: absolute; inset: 0; z-index: 20; }
+      .dim { position: absolute; inset: 0; background: rgba(15, 17, 21, 0.18); border-radius: 0 0 28px 28px; }
+      .modal { position: absolute; left: 50%; top: 22px; transform: translateX(-50%); width: 860px; border-radius: 24px; background: #fff; padding: 26px 32px; box-shadow: 0 30px 80px rgba(15, 17, 21, 0.28); }
+      .ov-head h3 { margin: 10px 0 4px; font-size: 32px; font-weight: 600; }
+      .ov-head code { font-family: var(--mono); font-size: 20px; color: #374151; }
+      .ov-acts { display: flex; gap: 12px; margin-top: 16px; }
+      .ov-desc { margin: 16px 0 0; font-size: 20px; line-height: 1.6; color: #374151; }
+      .ex h4 { margin: 18px 0 8px; font-size: 21px; font-weight: 600; }
+      .ex-btn { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; background: #f6f8fb; box-shadow: 0 0 0 1px var(--line); font-size: 19px; color: #1f2937; }
+      .ex-btn .arr { margin-left: auto; color: var(--muted); }
+      .ex p { margin: 8px 0 0; font-size: 17px; color: var(--muted); }
+      .team-ctx { margin: 18px 0 0; font-size: 21px; color: var(--success); font-weight: 600; }
+      .eyebrow { font-size: 17px; color: var(--muted); }
+      .pv h3 { margin: 4px 0 0; font-size: 30px; font-weight: 600; font-family: var(--mono); }
+      .pv p { margin: 12px 0 0; font-size: 19px; line-height: 1.55; color: #374151; }
+      .pv-src { margin-top: 12px; font-size: 18px; color: #4b5563; }
+      .files { margin-top: 14px; border-radius: 14px; box-shadow: 0 0 0 1px var(--line); padding: 12px 18px; font-size: 19px; }
+      .files div { font-family: var(--mono); font-size: 18px; color: #1f2937; padding: 5px 0 0 14px; }
+      .pv-foot { display: flex; justify-content: flex-end; gap: 12px; margin-top: 18px; }
+
+      .c-head { display: flex; align-items: center; gap: 14px; height: 50px; font-size: 22px; color: #374151; }
+      .c-head .tag { font-size: 19px; }
+      .chat-body { position: absolute; left: 36px; right: 36px; top: 92px; }
+      .chat-body .bubble { max-width: 1100px; font-size: 23px; line-height: 1.5; }
+      .slash { display: inline-block; font-family: var(--mono); font-size: 0.9em; padding: 1px 10px; border-radius: 8px; background: #e0ecff; color: #1d4ed8; margin-right: 8px; }
+      .chat-body .answer { padding: 22px 28px; }
+      .chat-body .answer h3 { font-size: 24px; }
+      .chat-body .answer p { font-size: 23px; }
+      .before { color: #6b7280; text-decoration: line-through; }
+      .composer2 { position: absolute; left: 36px; right: 36px; bottom: 26px; min-height: 130px; border-radius: 24px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 18px 40px rgba(30, 64, 120, 0.12); padding: 18px 96px 18px 26px; font-size: 21px; line-height: 1.55; color: #1f2937; }
+      .composer2 .send { position: absolute; right: 18px; bottom: 16px; width: 56px; height: 56px; font-size: 26px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="29.4">
+
+      <!-- 镜头 1-6 共用同一个技能中心窗口 -->
+      <section id="ks" class="clip scene" data-start="0" data-duration="26.4" data-track-index="1">
+        <div class="fill"></div>
+        <h1 id="h1" class="headline">技能，都在这里。</h1>
+        <h1 id="h2" class="headline">搜一次，全找到。</h1>
+        <h1 id="h3" class="headline">用之前，先看清楚。</h1>
+        <h1 id="h4" class="headline">社区好技能，一键装上。</h1>
+        <h1 id="h5" class="headline">一点就试。</h1>
+        <h1 id="h7" class="headline">自己的经验，也能做成技能。</h1>
+        <h1 id="h6" class="headline">团队技能，不用装。</h1>
+
+        <div class="frame">
+          <div class="window app" id="win">
+            <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><div class="scope">Acme AI · <b>技能中心</b></div></div>
+            <div class="body">
+
+              <div class="panel" id="p-cat">
+                <div class="p-head">
+                  <h2><span class="swap"><span id="v0">平台技能</span><span id="v1">社区技能</span><span id="v2">团队技能</span><span id="v3">我的技能</span></span></h2>
+                  <span class="team-line" id="team-line"><span class="team-name"></span> · 已启用的技能在团队对话中自动可用<u id="team-u"></u></span>
+                  <div class="btn primary" id="upload" style="margin-left:auto; align-self:center">上传技能包<div class="cursor" data-cursor="c9"></div></div>
+                </div>
+                <div class="toolbar">
+                  <div class="tabs">
+                    <div class="tab-ind" id="ind"></div>
+                    <div class="tab">平台技能</div>
+                    <div class="tab">社区技能<div class="cursor" data-cursor="c1"></div></div>
+                    <div class="tab">团队技能<div class="cursor" data-cursor="c7"></div></div>
+                    <div class="tab">我的技能<div class="cursor" data-cursor="c9t"></div></div>
+                  </div>
+                  <div class="search"><span class="ico-s"></span><span class="swap"><span class="ph" id="q0">搜索名称或用途</span><span id="q1">去 AI 味</span><span class="ph" id="q2">搜索名称或用途</span></span></div>
+                </div>
+
+                <div class="grid top" id="grid-plat">
+                  <div class="sk"><strong>搜代码</strong><p>在可访问的代码仓库中定位接口、字段、配置和实现位置。</p><div class="tags"><i>代码</i><i>问题排查</i></div><footer>查问题和找实现<div class="act"><span class="ok">✓</span></div></footer></div>
+                  <div class="sk"><strong>DLC 取数</strong><p>执行只读 Spark SQL，获取查询结果或导出 Excel。</p><div class="tags"><i>数据查询</i><i>数据分析</i></div><footer>数据分析和取数<div class="act"><span class="ok">✓</span></div></footer></div>
+                  <div class="sk"><strong>查指标波动</strong><p>分析业务指标异动，定位变化并验证原因。</p><div class="tags"><i>指标归因</i><i>数据分析</i></div><footer>数据分析和取数<div class="act"><span class="ok">✓</span></div></footer></div>
+                  <div class="sk"><strong>推荐曝光排查取证</strong><p>查询审核记录、帖子推荐统计与曝光、推荐配置。</p><div class="tags"><i>推荐曝光</i><i>排查取证</i></div><footer>数据分析和取数<div class="act"><span class="ok">✓</span></div></footer></div>
+                  <div class="sk"><strong>日程</strong><p>查看日程、查闲忙、订会议室、邀请参会人。</p><div class="tags"><i>办公</i><i>日程</i></div><footer>办公协作<div class="act"><span class="ok">✓</span></div></footer></div>
+                  <div class="sk"><strong>在线文档</strong><p>查找、读取、新建或追加在线文档。</p><div class="tags"><i>办公</i><i>文档</i></div><footer>办公协作<div class="act"><span class="ok">✓</span></div></footer></div>
+                </div>
+
+                <div class="cats" id="cats">
+                  <div class="cat" id="cat-all"><i class="sel" id="sel-all"></i><span>全部</span></div>
+                  <div class="cat"><span>产品经理</span></div>
+                  <div class="cat"><span>设计和页面</span></div>
+                  <div class="cat" id="cat-ops"><i class="sel" id="sel-ops"></i><span>运营和沟通</span></div>
+                  <div class="cat"><span>数据和看板</span></div>
+                  <div class="cat"><span>写作和图解</span></div>
+                  <div class="cat"><span>视频和动效</span></div>
+                  <div class="cat"><span>开发和验证</span></div>
+                </div>
+                <div class="grid" id="grid-ops">
+                  <div class="sk"><strong>写活动方案</strong><p>按目标、人群和节奏写一份可执行的活动方案。</p><div class="tags"><i>运营</i><i>沟通写作</i></div><footer>运营和沟通<div class="act"><span class="add">＋</span></div></footer></div>
+                  <div class="sk"><strong>写运营内容</strong><p>按渠道和读者写运营文案与推送内容。</p><div class="tags"><i>运营</i><i>沟通写作</i></div><footer>运营和沟通<div class="act"><span class="add">＋</span></div></footer></div>
+                  <div class="sk"><strong>总结工作群</strong><p>把群聊讨论整理成结论、待办和负责人。</p><div class="tags"><i>办公</i><i>群聊总结</i></div><footer>运营和沟通<div class="act"><span class="add">＋</span></div></footer></div>
+                </div>
+                <div class="empty" id="empty">
+                  <p>「运营和沟通」中没有匹配的技能</p>
+                  <div class="btn" id="all-btn">搜索全部分类<div class="cursor" data-cursor="c2"></div></div>
+                </div>
+                <div class="grid" id="grid-found">
+                  <div class="sk" id="found"><strong>去除中文 AI 腔</strong><p>检查并改写中文文本中的 AI 腔、宣传套话和机械句式，保留事实、原意与原有语气。</p><div class="tags"><i>中文写作</i><i>润色</i></div><footer>写作和图解<div class="act"><span class="add" id="f-add">＋</span><span class="ok" id="f-ok">✓</span></div></footer><div class="cursor" data-cursor="c3"></div></div>
+                </div>
+                <div class="notice" id="notice">✓ “humanizer-zh”安装成功。</div>
+
+                <div class="grid" id="grid-team" style="top:150px">
+                  <div class="sk" id="team-card"><strong>team-context</strong><p>星球社区团队的仓库地图、业务规则和使用方式。</p><div class="sk-meta">上下文生成<code>/team-context</code></div><footer><span class="team-name"></span><div class="act"><span class="ok">✓</span></div></footer><div class="cursor" data-cursor="c8"></div></div>
+                </div>
+
+                <!-- 技能介绍 -->
+                <div id="ov" data-layout-allow-overlap>
+                  <div class="dim"></div>
+                  <div class="modal">
+                    <div class="ov-head">
+                      <div class="tags"><i>中文写作</i><i>润色</i></div>
+                      <h3>去除中文 AI 腔</h3><code>/humanizer-zh</code>
+                      <div class="ov-acts">
+                        <div class="btn primary" id="ov-act"><span class="swap"><span id="a0">添加到我的技能</span><span id="a1">去试用 ↗</span></span><div class="cursor" data-cursor="c4"></div><div class="cursor" data-cursor="c6"></div></div>
+                        <div class="btn">查看详情</div>
+                      </div>
+                    </div>
+                    <p class="ov-desc">检查并改写中文文本中的 AI 腔、宣传套话和机械句式，保留事实、原意与原有语气。</p>
+                    <div class="ex">
+                      <h4>试试这样使用</h4>
+                      <div class="ex-btn">润色下面这段中文汇报，去掉 AI 腔和空泛套话，保留原意与事实。<span class="arr">↗</span></div>
+                      <p>点击后新开对话并加载技能，补充材料后发送。<span id="first-use">首次使用会自动添加到我的技能。</span></p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 安装预览 -->
+                <div id="pv" data-layout-allow-overlap>
+                  <div class="dim"></div>
+                  <div class="modal pv">
+                    <div class="eyebrow">安装预览</div>
+                    <h3>humanizer-zh</h3>
+                    <p>检查并改写中文文本中的 AI 腔、宣传套话和机械句式，保留事实、原意与原有语气。</p>
+                    <div class="pv-src">社区技能</div>
+                    <div class="files">▾ 技能包内容 · 2 个文件<div id="file1">SKILL.md</div><div id="file2">references/patterns.md</div></div>
+                    <div class="pv-foot"><div class="btn">取消</div><div class="btn primary" id="confirm">确认安装<div class="cursor" data-cursor="c5"></div></div></div>
+                  </div>
+                </div>
+
+                <div class="grid top" id="grid-mine">
+                  <div class="sk"><strong>去除中文 AI 腔</strong><p>检查并改写中文文本中的 AI 腔、宣传套话和机械句式。</p><div class="sk-meta">来自社区<code>/humanizer-zh</code></div><footer><div class="act"><span class="ok">✓</span></div></footer></div>
+                  <div class="sk" id="mine-new"><strong>post-weekly-report</strong><p>按星球社区运营周报的固定格式汇总帖子和互动数据。</p><div class="sk-meta">本地上传<code>/post-weekly-report</code></div><div class="refs" id="refs"><span class="ref">⚙ 运营周报助手</span></div><footer><div class="act"><span class="ok">✓</span></div></footer></div>
+                </div>
+                <div class="zip" id="zip">post-weekly-report.zip</div>
+
+                <!-- 上传的安装预览 -->
+                <div id="pv2" data-layout-allow-overlap>
+                  <div class="dim"></div>
+                  <div class="modal pv">
+                    <div class="eyebrow">安装预览</div>
+                    <h3>post-weekly-report</h3>
+                    <p>按星球社区运营周报的固定格式汇总帖子和互动数据。</p>
+                    <div class="pv-src">上传文件 · post-weekly-report.zip</div>
+                    <div class="files">▾ 技能包内容 · 2 个文件<div>SKILL.md</div><div>templates/weekly.md</div></div>
+                    <div class="pv-foot"><div class="btn">取消</div><div class="btn primary">确认安装<div class="cursor" data-cursor="c10"></div></div></div>
+                  </div>
+                </div>
+
+                <!-- 团队技能介绍 -->
+                <div id="ov-team" data-layout-allow-overlap>
+                  <div class="dim"></div>
+                  <div class="modal">
+                    <div class="ov-head">
+                      <h3>team-context</h3><code>/team-context</code>
+                    </div>
+                    <p class="ov-desc">星球社区团队的仓库地图、业务规则和使用方式。</p>
+                    <p class="team-ctx">✓ 已由团队启用，在团队对话中自动可用。</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 试用对话 -->
+              <div class="panel" id="p-chat">
+                <div class="c-head">新对话 <span class="tag gray">技能 · humanizer-zh</span></div>
+                <div class="chat-body">
+                  <div class="bubble" id="sent"><span class="slash">/humanizer-zh</span>润色下面这段中文汇报，去掉 AI 腔和空泛套话，保留原意与事实。<br />本次活动全方位赋能社区生态，打造沉浸式互动新体验。</div>
+                  <div class="answer" id="reply">
+                    <h3>改写后</h3>
+                    <p class="before">本次活动全方位赋能社区生态，打造沉浸式互动新体验。</p>
+                    <p id="after">这次活动让大家在社区里一起玩、一起聊。</p>
+                  </div>
+                </div>
+                <div class="composer2" id="composer"><span class="slash">/humanizer-zh</span>润色下面这段中文汇报，去掉 AI 腔和空泛套话，保留原意与事实。<br /><span id="material">本次活动全方位赋能社区生态，打造沉浸式互动新体验。</span><div class="send">↑<div class="cursor" data-cursor="c6b"></div></div></div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 镜头 8：品牌卡 -->
+      <section id="s7" class="clip scene" data-start="26.4" data-duration="3" data-track-index="1" data-brand="s7" data-sub="平台技能 · 社区技能 · 团队技能"></section>
+
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const { ease, enter, leave, typeIn, click, swap, brandOutro } = createMotion(tl);
+      const TAB_STEP = 168;
+      const headline = (id, at, until) => {
+        enter(`#${id}`, at, { y: 40 });
+        leave(`#${id}`, until);
+      };
+      const show = (selector, at, vars = {}) => {
+        tl.to(selector, { opacity: 1, duration: 0.01 }, at);
+        tl.from(selector, { y: 16, duration: 0.4, ease, ...vars }, at);
+      };
+      const hide = (selector, at) => tl.to(selector, { opacity: 0, duration: 0.25 }, at);
+      const openModal = (id, at) => {
+        tl.to(id, { opacity: 1, duration: 0.25 }, at);
+        tl.from(`${id} .modal`, { y: 24, duration: 0.4, ease }, at);
+      };
+      const tabTo = (index, at) => tl.to("#ind", { x: index * TAB_STEP, duration: 0.45, ease: "power2.inOut" }, at);
+
+      tl.set(["#p-chat", "#team-line", "#cats", "#grid-ops", "#empty", "#grid-found", "#notice", "#grid-team", "#ov", "#pv", "#ov-team", "#pv2", "#grid-mine", "#zip", "#upload", "#sel-all", "#sent", "#reply", "#material"], { opacity: 0 }, 0);
+
+      // 镜头 1：技能，都在这里（0 - 3.0）
+      tl.from("#h1", { scale: 1.04, duration: 1.2, ease: "power2.out" }, 0);
+      leave("#h1", 2.8);
+      enter("#win", 0.35, { y: 60, scale: 0.97, duration: 0.7 });
+      enter("#grid-plat .sk", 0.9, { y: 40, duration: 0.5, stagger: 0.1 });
+
+      // 镜头 2：搜一次，全找到（3.0 - 7.0）
+      headline("h2", 3.05, 6.8);
+      click("c1", 3.5);
+      tl.set("#c1-cursor", { opacity: 0 }, 3.75);
+      tabTo(1, 3.5);
+      swap("#v0", "#v1", 3.55);
+      hide("#grid-plat", 3.55);
+      show(["#cats", "#grid-ops"], 3.75);
+      swap("#q0", "#q1", 4.4);
+      hide("#grid-ops", 4.8);
+      show("#empty", 4.95);
+      tl.from("#empty p", { scale: 0.92, duration: 0.35, ease: "back.out(2)" }, 4.95);
+      click("c2", 5.6);
+      tl.set("#c2-cursor", { opacity: 0 }, 5.85);
+      tl.to("#sel-ops", { opacity: 0, duration: 0.2 }, 5.7);
+      tl.to("#sel-all", { opacity: 1, duration: 0.2 }, 5.7);
+      hide("#empty", 5.7);
+      show("#grid-found", 5.9);
+      tl.from("#found", { scale: 0.9, duration: 0.5, ease: "back.out(1.6)" }, 5.9);
+
+      // 镜头 3：用之前，先看清楚（7.0 - 10.5）
+      headline("h3", 7.05, 10.3);
+      click("c3", 7.5);
+      tl.set("#c3-cursor", { opacity: 0 }, 7.75);
+      openModal("#ov", 7.65);
+      enter(["#ov .ov-desc", "#ov .ex"], 7.9, { y: 14, duration: 0.4, stagger: 0.2 });
+
+      // 镜头 4：社区好技能，一键装上（10.5 - 14.0）
+      headline("h4", 10.55, 13.8);
+      click("c4", 11.0);
+      tl.set("#c4-cursor", { opacity: 0 }, 11.25);
+      hide("#ov", 11.1);
+      openModal("#pv", 11.15);
+      enter(["#file1", "#file2"], 11.5, { y: 8, duration: 0.3, stagger: 0.15 });
+      click("c5", 12.5);
+      tl.set("#c5-cursor", { opacity: 0 }, 12.75);
+      hide("#pv", 12.6);
+      swap("#f-add", "#f-ok", 12.7);
+      show("#notice", 12.7, { y: 8 });
+      tl.to("#first-use", { opacity: 0, duration: 0.1 }, 12.7);
+      swap("#a0", "#a1", 12.75);
+      tl.to("#ov", { opacity: 1, duration: 0.25 }, 12.85);
+
+      // 镜头 5：一点就试（14.0 - 18.0）
+      headline("h5", 14.05, 17.8);
+      click("c6", 14.45);
+      tl.set("#c6-cursor", { opacity: 0 }, 14.7);
+      hide("#p-cat", 14.6);
+      tl.to("#p-chat", { opacity: 1, duration: 0.3 }, 14.75);
+      tl.from("#composer .slash", { backgroundColor: "#ffffff", duration: 0.5 }, 15.0);
+      tl.set("#material", { opacity: 1 }, 15.2);
+      typeIn("#material", 15.2, 0.7);
+      click("c6b", 16.15);
+      hide("#composer", 16.25);
+      show("#sent", 16.3);
+      show("#reply", 16.7);
+      typeIn("#after", 16.9, 0.6);
+
+      // 镜头 6：自己的经验，也能做成技能（18.0 - 22.2）
+      headline("h7", 18.05, 21.9);
+      hide("#p-chat", 18.1);
+      tl.to("#p-cat", { opacity: 1, duration: 0.3 }, 18.25);
+      tl.set(["#ov", "#cats", "#grid-found", "#notice"], { opacity: 0 }, 18.1);
+      swap("#q1", "#q2", 18.2);
+      click("c9t", 18.75);
+      tl.set("#c9t-cursor", { opacity: 0 }, 19.0);
+      tabTo(3, 18.75);
+      swap("#v1", "#v3", 18.8);
+      show("#upload", 18.9, { y: 0 });
+      show("#grid-mine", 18.95);
+      tl.set("#mine-new", { opacity: 0 }, 0);
+      click("c9", 19.55);
+      tl.set("#c9-cursor", { opacity: 0 }, 19.8);
+      tl.to("#zip", { opacity: 1, duration: 0.15 }, 19.65);
+      tl.from("#zip", { x: 160, y: -40, scale: 0.8, duration: 0.45, ease }, 19.65);
+      hide("#zip", 20.2);
+      openModal("#pv2", 20.2);
+      click("c10", 21.0);
+      hide("#pv2", 21.15);
+      show("#mine-new", 21.25);
+      tl.from("#refs", { opacity: 0, x: -12, duration: 0.35, ease }, 21.5);
+
+      // 镜头 7：团队技能，不用装（22.2 - 26.4）
+      headline("h6", 22.25, 26.1);
+      hide(["#grid-mine", "#upload"], 22.4);
+      click("c7", 22.95);
+      tl.set("#c7-cursor", { opacity: 0 }, 23.2);
+      tabTo(2, 22.95);
+      swap("#v3", "#v2", 23.0);
+      show("#team-line", 23.15, { y: 8 });
+      show("#grid-team", 23.3);
+      tl.from("#team-u", { scaleX: 0, duration: 0.5, ease }, 23.6);
+      click("c8", 24.4);
+      tl.set("#c8-cursor", { opacity: 0 }, 24.65);
+      openModal("#ov-team", 24.55);
+      tl.from("#ov-team .team-ctx", { opacity: 0, scale: 0.92, duration: 0.4, ease: "back.out(2)" }, 24.95);
+      leave("#win", 26.1);
+
+      // 镜头 8：品牌卡
+      brandOutro("s7", 26.4, 29.4);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

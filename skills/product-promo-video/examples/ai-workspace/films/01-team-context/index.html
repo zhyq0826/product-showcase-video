@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Acme AI · 五分钟，接上团队上下文</title>
+    <link rel="stylesheet" href="assets/fonts.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/brand.js"></script>
+    <script src="assets/motion.js"></script>
+    <link rel="stylesheet" href="assets/theme.css" />
+    <style>
+      .settings { position: relative; width: 1560px; height: 724px; display: flex; flex-direction: column; padding: 0; }
+      .s-head { display: flex; align-items: center; gap: 18px; height: 88px; padding: 0 34px; border-bottom: 1px solid var(--line); }
+      .s-head h2 { margin: 0; font-size: 32px; font-weight: 600; }
+      .tabs { position: relative; margin-left: auto; display: flex; gap: 8px; }
+      .tab { position: relative; width: 190px; height: 52px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #4b5563; z-index: 1; }
+      .tab-ind { position: absolute; left: 0; top: 0; width: 190px; height: 52px; border-radius: 14px; background: #eef4ff; box-shadow: inset 0 0 0 1.5px #c7d7f8; }
+      .badge { position: absolute; right: -6px; top: -16px; width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 22px; font-weight: 600; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 18px rgba(65, 118, 230, 0.35); }
+      .body { position: relative; flex: 1; }
+      .panel { position: absolute; inset: 0; padding: 30px 40px; }
+      .p-head { display: flex; align-items: flex-start; gap: 20px; }
+      .p-head h3 { margin: 0; font-size: 30px; font-weight: 600; }
+      .p-head p { margin: 8px 0 0; font-size: 22px; color: var(--muted); }
+      .btn { position: relative; padding: 12px 24px; border-radius: 14px; font-size: 22px; background: #fff; box-shadow: 0 0 0 1px var(--line); white-space: nowrap; }
+      .btn.primary { background: var(--action); color: #fff; box-shadow: none; }
+      .p-head .btn { margin-left: auto; }
+      .notice { margin-top: 18px; font-size: 22px; color: var(--success); font-weight: 600; }
+
+      .svc-row { margin-top: 26px; display: flex; align-items: center; gap: 18px; padding: 22px 26px; border-radius: 18px; box-shadow: 0 0 0 1px var(--line); }
+      .svc-row strong { display: block; font-size: 27px; }
+      .svc-row .hint { margin-top: 4px; font-size: 21px; color: var(--muted); }
+      .svc-row .acts { margin-left: auto; display: flex; gap: 10px; }
+      .svc-row .btn { padding: 9px 18px; font-size: 21px; }
+
+      .modal-dim { position: absolute; inset: 0; background: rgba(15, 17, 21, 0.16); border-radius: 0 0 28px 28px; }
+      .modal { position: absolute; left: 50%; top: 22px; transform: translateX(-50%); width: 900px; border-radius: 24px; background: #fff; padding: 26px 32px; box-shadow: 0 30px 80px rgba(15, 17, 21, 0.28); }
+      .modal h3 { margin: 0 0 6px; font-size: 28px; font-weight: 600; }
+      .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; margin-top: 12px; }
+      .field label { display: block; font-size: 19px; color: var(--muted); margin-bottom: 6px; }
+      .field .in { height: 50px; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); padding: 0 16px; display: flex; align-items: center; font-size: 22px; white-space: nowrap; overflow: hidden; }
+      .field .in.mono { font-family: var(--mono); font-size: 20px; }
+      .field.wide { grid-column: 1 / -1; }
+      .m-hint { margin-top: 10px; font-size: 19px; color: var(--muted); }
+      .m-foot { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 18px; font-size: 21px; color: var(--muted); }
+      .m-foot .grow { margin-right: auto; }
+
+      table.repos { margin-top: 26px; font-size: 23px; }
+      table.repos td { padding: 18px 16px; }
+      table.repos td.mono { font-family: var(--mono); font-size: 20px; color: #1f2937; }
+      .sync { font-size: 21px; font-weight: 600; }
+      .sync .w { color: var(--muted); }
+      .sync .r { color: var(--accent); }
+      .sync .d { color: var(--success); }
+
+      .prompt-box { margin-top: 14px; height: 210px; border-radius: 14px; box-shadow: 0 0 0 1px var(--line); padding: 18px 22px; font-size: 24px; line-height: 1.6; white-space: pre-line; color: #1f2937; }
+
+      .cols { display: grid; grid-template-columns: 1fr 520px; gap: 30px; margin-top: 22px; }
+      .entry { position: relative; margin-left: auto; display: flex; align-items: center; gap: 12px; padding: 10px 20px; border-radius: 14px; box-shadow: 0 0 0 1px var(--line); }
+      .entry strong { display: block; font-size: 22px; }
+      .entry small { display: block; font-size: 18px; color: var(--muted); }
+      .builder { border-radius: 20px; box-shadow: 0 0 0 1px var(--line); padding: 24px 26px; height: 470px; position: relative; }
+      .builder h4 { margin: 0 0 16px; font-size: 26px; font-weight: 600; }
+      .starter { position: relative; padding: 16px 20px; border-radius: 16px; box-shadow: 0 0 0 1px var(--line); margin-top: 12px; }
+      .starter strong { display: block; font-size: 23px; }
+      .starter span { font-size: 19px; color: var(--muted); }
+      .draft { position: absolute; left: 26px; right: 26px; bottom: 24px; padding: 18px 22px; border-radius: 16px; background: #f6f8fb; display: flex; align-items: center; gap: 16px; }
+      .draft strong { font-family: var(--mono); font-size: 24px; }
+      .draft small { display: block; font-size: 19px; color: var(--muted); margin-top: 4px; }
+      .draft .btn { margin-left: auto; }
+      .published { border-radius: 20px; box-shadow: 0 0 0 1px var(--line); padding: 24px 26px; height: 470px; position: relative; }
+      .published h4 { margin: 0; font-size: 26px; font-weight: 600; }
+      .pub-empty { margin-top: 18px; font-size: 21px; color: var(--muted); }
+      .pub-row { position: absolute; left: 26px; right: 26px; top: 76px; display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-radius: 16px; box-shadow: 0 0 0 1px var(--line); background: #fff; }
+      .pub-row strong { font-family: var(--mono); font-size: 23px; }
+      .pub-row small { display: block; font-size: 18px; color: var(--muted); }
+      .pub-row .btn { margin-left: auto; }
+      .members { position: absolute; left: 26px; right: 26px; top: 168px; }
+      .members h5 { margin: 0 0 14px; font-size: 22px; font-weight: 600; color: #374151; }
+      .mem { display: flex; align-items: center; gap: 14px; margin-top: 6px; font-size: 21px; color: #374151; }
+      .mem .avatar { position: relative; width: 46px; height: 46px; font-size: 19px; }
+      .mem .ring { position: absolute; inset: -6px; border-radius: 50%; border: 3px solid var(--success); }
+      .mem .on { margin-left: auto; color: var(--success); font-weight: 600; font-size: 19px; }
+      .auto-hint { margin-top: 14px; font-size: 20px; color: var(--success); font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="25.2">
+
+      <!-- 镜头 1-6 共用同一个团队设置窗口，标题和标签随镜头切换 -->
+      <section id="ts" class="clip scene" data-start="0" data-duration="22.2" data-track-index="1">
+        <div class="fill"></div>
+        <h1 id="h1" class="headline">三步，让助手懂你的团队。</h1>
+        <h1 id="h2" class="headline">第一步：接上数据。</h1>
+        <h1 id="h3" class="headline">第二步：接上代码。</h1>
+        <h1 id="h4" class="headline">第三步：定好规矩。</h1>
+        <h1 id="h5" class="headline">助手起草，你来发布。</h1>
+        <h1 id="h6" class="headline">全队立刻可用。</h1>
+
+        <div class="frame">
+          <div class="window settings" id="win">
+            <div class="s-head">
+              <h2>团队设置</h2><span class="tag gray">团队 · <span class="team-name"></span></span>
+              <div class="tabs">
+                <div class="tab-ind" id="ind"></div>
+                <div class="tab">上下文与技能<div class="badge" id="b3">3</div></div>
+                <div class="tab">文档与仓库<div class="badge" id="b2">2</div></div>
+                <div class="tab">MCP 服务<div class="badge" id="b1">1</div></div>
+                <div class="tab">团队成员</div>
+              </div>
+            </div>
+            <div class="body">
+
+              <!-- MCP 服务 -->
+              <div class="panel" id="p-mcp">
+                <div class="p-head">
+                  <div><h3>团队服务</h3><p>已启用的团队服务仅供本团队使用，平台服务仍可用。</p></div>
+                  <div class="btn" id="add-svc">添加 MCP 服务<div class="cursor" data-cursor="m1"></div></div>
+                </div>
+                <div class="svc-row" id="svc-row">
+                  <div><strong>社区数据</strong><div class="hint">团队专用 · <span class="swap"><span id="svc-off">已停用</span><span id="svc-on" style="color:var(--success);font-weight:600">已启用</span></span> · streamable-http</div></div>
+                  <div class="acts"><div class="btn">配置</div><div class="btn" id="svc-toggle"><span class="swap"><span id="tg-on">启用</span><span id="tg-off">停用</span></span><div class="cursor" data-cursor="m3"></div></div><div class="btn">删除</div></div>
+                </div>
+                <div id="svc-modal" data-layout-allow-overlap>
+                  <div class="modal-dim"></div>
+                  <div class="modal">
+                    <h3>登记 MCP 服务</h3>
+                    <div class="fields">
+                      <div class="field"><label>服务 ID</label><div class="in mono" id="f-id">community_data</div></div>
+                      <div class="field"><label>显示名称</label><div class="in" id="f-name">社区数据</div></div>
+                      <div class="field"><label>连接方式</label><div class="in">Streamable HTTP</div></div>
+                      <div class="field"><label>服务认证方式</label><div class="in"><span class="swap"><span id="f-auth0">无需额外凭据</span><span id="f-auth1">使用 平台身份</span></span></div></div>
+                      <div class="field wide"><label>MCP endpoint</label><div class="in mono" id="f-url">https://community-data.internal/mcp</div></div>
+                    </div>
+                    <div class="m-hint" id="f-hint">自动向此地址发送成员的 平台身份 token，无需填写个人凭据。</div>
+                    <div class="m-foot"><div class="btn">取消</div><div class="btn primary" id="save-svc">保存服务<div class="cursor" data-cursor="m2"></div></div></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 文档与仓库 -->
+              <div class="panel" id="p-repo">
+                <div class="p-head">
+                  <div><h3>文档与仓库</h3><p>配置代码仓库，保存后同步；构建时按需读取。</p></div>
+                  <div class="btn">添加仓库</div>
+                </div>
+                <table class="repos">
+                  <thead><tr><th>仓库 SSH 地址</th><th style="width:320px">仓库用途</th><th style="width:170px">状态</th></tr></thead>
+                  <tbody>
+                    <tr id="r1"><td class="mono">git@git.acme.example:community/community-server.git</td><td>发帖、评论与内容审核</td><td class="sync"><span class="swap"><span class="w" id="r1-w">等待同步</span><span class="r" id="r1-r">同步中</span><span class="d" id="r1-d">✓ 已同步</span></span></td></tr>
+                    <tr id="r2"><td class="mono">git@git.acme.example:feed/recommend-service.git</td><td>推荐召回与过滤规则</td><td class="sync"><span class="swap"><span class="w" id="r2-w">等待同步</span><span class="r" id="r2-r">同步中</span><span class="d" id="r2-d">✓ 已同步</span></span></td></tr>
+                  </tbody>
+                </table>
+                <div class="notice" id="repo-notice">✓ 仓库更新已加入队列。</div>
+              </div>
+
+              <!-- 上下文与技能 -->
+              <div class="panel" id="p-skill">
+                <div class="p-head">
+                  <div><h3>上下文与技能</h3><p>上传已有技能，或在对话中构建候选。</p></div>
+                  <div class="entry" id="entry"><div class="ico skill" data-g="¶"></div><div><strong>团队系统提示词</strong><small>每次对话自动使用</small></div><div class="cursor" data-cursor="k0"></div></div>
+                </div>
+                <div class="cols">
+                  <div class="builder">
+                    <h4>想为团队整理哪些技能？</h4>
+                    <div class="starter" id="starter"><strong>生成团队上下文技能</strong><span>基于仓库生成 team-context，可补充团队知识</span><div class="cursor" data-cursor="k1"></div></div>
+                    <div class="starter"><strong>先讨论构建目标</strong><span>明确团队需求、使用场景和技能范围</span></div>
+                    <div class="draft" id="draft"><div><strong>team-context</strong><small>草稿 · 仓库地图 · 使用方式 · 团队知识</small></div><div class="btn primary" id="review">审阅并发布<div class="cursor" data-cursor="k2"></div></div></div>
+                  </div>
+                  <div class="published">
+                    <h4>团队已发布</h4>
+                    <div class="pub-empty" id="pub-empty">这个团队还没有技能</div>
+                    <div class="notice" id="pub-notice" style="position:absolute; left:26px; right:26px; top:168px; font-size:19px">已发布。新技能尚未选用，可在正式技能中选用。</div>
+                    <div class="pub-row" id="pub-row"><div><strong>team-context</strong><small>团队上下文 · 仓库地图</small></div><div class="btn" id="pick"><span class="swap"><span id="pick0">＋ 选用</span><span id="pick1" style="color:var(--success);font-weight:600">✓ 已选用</span></span><div class="cursor" data-cursor="k4"></div></div></div>
+                    <div class="members" id="members">
+                      <h5>团队成员</h5>
+                      <div class="mem" id="mem1"><div class="avatar" style="background:#6366f1">王<div class="ring"></div></div>研发 · 小王<span class="on">可用</span></div>
+                      <div class="mem" id="mem2"><div class="avatar" style="background:#0ea5e9">陈<div class="ring"></div></div>推荐算法 · 小陈<span class="on">可用</span></div>
+                      <div class="mem" id="mem3"><div class="avatar" style="background:#10b981">林<div class="ring"></div></div>运营 · 小林<span class="on">可用</span></div>
+                      <div class="mem" id="mem4"><div class="avatar" style="background:#f59e0b">周<div class="ring"></div></div>产品 · 小周<span class="on">可用</span></div>
+                      <div class="auto-hint" id="auto-hint">已启用的技能在团队对话中自动可用</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="prompt-modal" data-layout-allow-overlap>
+                  <div class="modal-dim"></div>
+                  <div class="modal">
+                    <h3>团队系统提示词</h3>
+                    <div class="m-hint" style="margin-top:0">定义 AI 在本团队中的角色、业务规则和工作方式，应用于团队内的每次对话。</div>
+                    <div class="prompt-box" id="prompt-text">你是星球社区团队的业务助手。
+回答业务问题时，注明代码位置和数据来源。
+数据只读查询，不做修改。</div>
+                    <div class="m-foot"><span class="grow">留空则不添加团队提示词。保存后从下一轮对话生效。</span><div class="btn">取消</div><div class="btn primary" id="save-prompt">保存<div class="cursor" data-cursor="k5"></div></div></div>
+                  </div>
+                </div>
+
+                <div id="review-modal" data-layout-allow-overlap>
+                  <div class="modal-dim"></div>
+                  <div class="modal">
+                    <h3>审阅并发布</h3>
+                    <div class="m-hint" style="margin-top:0">仅发布勾选的精确修订。未选草稿继续保留；新技能发布后默认不选用。</div>
+                    <div class="svc-row" style="margin-top:18px"><div class="tag ok" style="font-size:24px">☑</div><div><strong style="font-family:var(--mono)">team-context</strong><div class="hint">发布后新建，默认不选用。</div></div></div>
+                    <div class="m-foot"><span class="grow">1 份已选</span><div class="btn">返回构建</div><div class="btn primary" id="confirm">确认发布所选修订<div class="cursor" data-cursor="k3"></div></div></div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 镜头 7：品牌卡 -->
+      <section id="s7" class="clip scene" data-start="22.2" data-duration="3" data-track-index="1" data-brand="s7" data-sub="接上数据 · 接上代码 · 定好规矩"></section>
+
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const { ease, enter, leave, typeIn, click, swap, brandOutro } = createMotion(tl);
+      const TAB_STEP = 198;
+      const headline = (id, at, until) => {
+        enter(`#${id}`, at, { y: 40 });
+        leave(`#${id}`, until);
+      };
+      const show = (selector, at, vars = {}) => {
+        tl.to(selector, { opacity: 1, duration: 0.01 }, at);
+        tl.from(selector, { y: 16, duration: 0.4, ease, ...vars }, at);
+      };
+      const hide = (selector, at) => tl.to(selector, { opacity: 0, duration: 0.25 }, at);
+      const tabTo = (index, at) => tl.to("#ind", { x: index * TAB_STEP, duration: 0.45, ease: "power2.inOut" }, at);
+      const switchPanel = (from, to, at) => {
+        hide(from, at);
+        tl.to(to, { opacity: 1, duration: 0.3 }, at + 0.15);
+      };
+
+      tl.set(["#svc-row", "#svc-modal", "#f-hint", "#p-repo", "#repo-notice", "#p-skill", "#prompt-modal", "#review-modal", "#draft", "#pub-notice", "#pub-row", "#members"], { opacity: 0 }, 0);
+      tl.set("#ind", { x: 2 * TAB_STEP }, 0);
+      tl.set(".mem .ring", { opacity: 0 }, 0);
+      tl.set(".mem .on", { opacity: 0 }, 0);
+
+      // 镜头 1：三步，让助手懂你的团队（0 - 3.0）
+      tl.from("#h1", { scale: 1.04, duration: 1.2, ease: "power2.out" }, 0);
+      leave("#h1", 2.8);
+      enter("#win", 0.35, { y: 60, scale: 0.97, duration: 0.7 });
+      ["#b1", "#b2", "#b3"].forEach((id, i) => tl.from(id, { opacity: 0, scale: 0.3, duration: 0.35, ease: "back.out(2.4)" }, 1.15 + i * 0.25));
+      hide(["#b1", "#b2", "#b3"], 2.8);
+
+      // 镜头 2：第一步，接上数据（3.0 - 8.2）
+      headline("h2", 3.05, 8.0);
+      click("m1", 3.65);
+      tl.set("#m1-cursor", { opacity: 0 }, 3.9);
+      tl.to("#svc-modal", { opacity: 1, duration: 0.25 }, 3.8);
+      tl.from("#svc-modal .modal", { y: 24, duration: 0.4, ease }, 3.8);
+      typeIn("#f-id", 4.1, 0.4);
+      typeIn("#f-name", 4.55, 0.25);
+      typeIn("#f-url", 4.9, 0.6);
+      swap("#f-auth0", "#f-auth1", 5.6);
+      show("#f-hint", 5.75, { y: 8 });
+      click("m2", 6.3);
+      hide("#svc-modal", 6.5);
+      show("#svc-row", 6.6);
+      click("m3", 7.25);
+      swap("#svc-off", "#svc-on", 7.3);
+      swap("#tg-on", "#tg-off", 7.3);
+
+      // 镜头 3：第二步，接上代码（8.2 - 11.8）
+      headline("h3", 8.25, 11.6);
+      tabTo(1, 8.2);
+      switchPanel("#p-mcp", "#p-repo", 8.2);
+      enter(["#r1", "#r2"], 8.6, { y: 14, duration: 0.4, stagger: 0.18 });
+      show("#repo-notice", 9.2, { y: 8 });
+      swap("#r1-w", "#r1-r", 9.6);
+      swap("#r2-w", "#r2-r", 9.8);
+      swap("#r1-r", "#r1-d", 10.5);
+      swap("#r2-r", "#r2-d", 10.75);
+
+      // 镜头 4：第三步，定好规矩（11.8 - 15.0）
+      headline("h4", 11.85, 14.8);
+      tabTo(0, 11.8);
+      switchPanel("#p-repo", "#p-skill", 11.8);
+      click("k0", 12.35);
+      tl.set("#k0-cursor", { opacity: 0 }, 12.6);
+      tl.to("#prompt-modal", { opacity: 1, duration: 0.25 }, 12.5);
+      tl.from("#prompt-modal .modal", { y: 24, duration: 0.4, ease }, 12.5);
+      typeIn("#prompt-text", 12.8, 1.1);
+      click("k5", 14.2);
+      hide("#prompt-modal", 14.45);
+
+      // 镜头 5：助手起草，你来发布（15.0 - 18.6）
+      headline("h5", 15.05, 18.4);
+      click("k1", 15.6);
+      tl.set("#k1-cursor", { opacity: 0 }, 15.85);
+      tl.to("#starter", { boxShadow: "0 0 0 2px #4176e6", duration: 0.2 }, 15.65);
+      show("#draft", 15.95);
+      click("k2", 16.6);
+      tl.set("#k2-cursor", { opacity: 0 }, 16.85);
+      tl.to("#review-modal", { opacity: 1, duration: 0.25 }, 16.75);
+      tl.from("#review-modal .modal", { y: 24, duration: 0.4, ease }, 16.75);
+      click("k3", 17.55);
+      hide("#review-modal", 17.75);
+      hide(["#pub-empty", "#draft"], 17.8);
+      show(["#pub-row", "#pub-notice"], 17.85);
+
+      // 镜头 6：全队立刻可用（18.6 - 22.2）
+      headline("h6", 18.65, 21.9);
+      click("k4", 19.25);
+      swap("#pick0", "#pick1", 19.3);
+      hide("#pub-notice", 19.3);
+      show("#members", 19.6);
+      ["#mem1", "#mem2", "#mem3", "#mem4"].forEach((id, i) => {
+        tl.to(`${id} .ring`, { opacity: 1, duration: 0.2 }, 20.0 + i * 0.18);
+        tl.from(`${id} .ring`, { scale: 1.5, duration: 0.4, ease }, 20.0 + i * 0.18);
+        tl.to(`${id} .on`, { opacity: 1, duration: 0.2 }, 20.05 + i * 0.18);
+      });
+      leave("#win", 21.9);
+
+      // 镜头 7：品牌卡
+      brandOutro("s7", 22.2, 25.2);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

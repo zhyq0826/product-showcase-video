@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>{{TITLE}}</title>
+    <link rel="stylesheet" href="assets/fonts.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/brand.js"></script>
+    <script src="assets/motion.js"></script>
+    <link rel="stylesheet" href="assets/theme.css" />
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="{{DURATION}}">
+
+      <!-- 镜头 1：痛点 -->
+      <section id="s1" class="clip scene" data-start="0" data-duration="{{SHOT}}" data-track-index="1">
+        <div class="fill"></div>
+        <h1 id="s1-title" class="headline">以前，这件事要绕好几圈。</h1>
+        <div style="position:absolute; left:460px; right:460px; top:520px;">
+          <div class="composer" id="s1-composer">
+            <div class="txt" id="s1-typing">在这里输入用户的一句话问题</div>
+            <div class="send">↑<div class="cursor" data-cursor="s1"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 镜头 2：产品怎么做 -->
+      <section id="s2" class="clip scene" data-start="{{AT2}}" data-duration="{{SHOT}}" data-track-index="1">
+        <div class="fill"></div>
+        <h1 id="s2-title" class="headline">它会自己把活干完。</h1>
+        <div class="frame">
+          <div class="window" id="s2-window">
+            <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><div class="scope"><span class="product-name"></span> · <b class="team-name"></b></div></div>
+            <div class="steps">
+              <div class="steps-title">执行过程</div>
+              <div class="step" id="s2-st1"><div class="ico skill" data-g="✦"></div>第一步<div class="status"><span class="st-run">执行中…</span><span class="st-done">✓ 完成</span></div></div>
+              <div class="step" id="s2-st2"><div class="ico data" data-g="◆"></div>第二步<div class="status"><span class="st-run">执行中…</span><span class="st-done">✓ 完成</span></div></div>
+              <div class="step" id="s2-st3"><div class="ico code" data-g="⌕"></div>第三步<div class="status"><span class="st-run">执行中…</span><span class="st-done">✓ 完成</span></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 镜头 3：结果 -->
+      <section id="s3" class="clip scene" data-start="{{AT3}}" data-duration="{{SHOT}}" data-track-index="1">
+        <div class="fill"></div>
+        <h1 id="s3-title" class="headline">有结果，有出处。</h1>
+        <div class="frame">
+          <div class="window" id="s3-window">
+            <div class="answer" id="s3-answer" style="margin-top:0">
+              <h3>结论写在这里 <span class="tag ok">已核实</span></h3>
+              <p>一两句解释原因。</p>
+              <div class="chips"><div class="chip" id="s3-chip">出处 <code>path/to/file:42</code></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 品牌卡 -->
+      <section id="s9" class="clip scene" data-start="{{BRAND_AT}}" data-duration="3" data-track-index="1" data-brand="s9" data-sub="关键词 · 关键词 · 关键词"></section>
+{{AUDIO}}
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const { ease, enter, leave, typeIn, click, stepDone, brandOutro } = createMotion(tl);
+      const shot = {{SHOT}};
+
+      // 镜头 1
+      tl.from("#s1-title", { scale: 1.04, duration: 1.2, ease: "power2.out" }, 0);
+      enter("#s1-composer", 0.6, { y: 60 });
+      typeIn("#s1-typing", 1.0, 1.2);
+      click("s1", 2.6);
+      leave(["#s1-title", "#s1-composer"], shot - 0.3);
+
+      // 镜头 2
+      enter("#s2-title", shot + 0.05, { y: 40 });
+      enter("#s2-window", shot + 0.2, { y: 60, scale: 0.97, duration: 0.7 });
+      stepDone("s2-st1", shot + 0.9);
+      stepDone("s2-st2", shot + 1.8);
+      stepDone("s2-st3", shot + 2.7);
+      leave(["#s2-title", "#s2-window"], shot * 2 - 0.3);
+
+      // 镜头 3
+      enter("#s3-title", shot * 2 + 0.05, { y: 40 });
+      enter("#s3-window", shot * 2 + 0.2, { y: 30 });
+      enter("#s3-chip", shot * 2 + 0.9, { y: 12, duration: 0.4 });
+      leave(["#s3-title", "#s3-window"], shot * 3 - 0.3);
+
+      brandOutro("s9", {{BRAND_AT}}, {{DURATION}});
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Acme AI · 帖子为什么没上推荐</title>
+    <link rel="stylesheet" href="assets/fonts.css" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/brand.js"></script>
+    <script src="assets/motion.js"></script>
+    <link rel="stylesheet" href="assets/theme.css" />
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="25.2">
+
+      <!-- 镜头 1：以前，这要问三个人 -->
+      <section id="s1" class="clip scene" data-start="0" data-duration="3.6" data-track-index="1">
+        <div class="fill"></div>
+        <h1 id="s1-title" class="headline" style="top: 150px">以前，这要问三个人。</h1>
+        <div class="people">
+          <div class="person" id="s1-p1"><div class="avatar" style="background:#6366f1">研</div>问研发 · 帖子状态<div class="strike"></div></div>
+          <div class="person" id="s1-p2"><div class="avatar" style="background:#0ea5e9">算</div>问推荐算法 · 过滤规则<div class="strike"></div></div>
+          <div class="person" id="s1-p3"><div class="avatar" style="background:#f59e0b">产</div>问产品 · 审核规则<div class="strike"></div></div>
+        </div>
+        <div style="position:absolute; left:460px; right:460px; top:560px;">
+          <div class="who" id="s1-who" style="margin: 0 0 16px 8px; color: #1f2937;"><div class="avatar" style="background:#10b981">林</div>运营 · 小林</div>
+          <div class="composer" id="s1-composer">
+            <div class="txt" id="s1-typing">帖子 #88231 为什么没上推荐？</div>
+            <div class="send" id="s1-send">↑
+              <div class="cursor" data-cursor="s1"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 镜头 2：它会自己查数据、读代码 -->
+      <section id="s2" class="clip scene" data-start="3.6" data-duration="4.9" data-track-index="1">
+        <div class="fill"></div>
+        <h1 id="s2-title" class="headline">它会自己查数据、读代码。</h1>
+        <div class="frame" id="s2-frame">
+          <div class="window" id="s2-window">
+            <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><div class="scope">团队 · <b class="team-name"></b></div></div>
+            <div class="bubble">帖子 #88231 为什么没上推荐？</div>
+            <div class="steps">
+              <div class="steps-title">执行过程</div>
+              <div class="step" id="s2-st1"><div class="ico skill" data-g="✦"></div>读取团队技能 <code>team-context</code><div class="status"><span class="st-run">执行中…</span><span class="st-done">✓ 完成</span></div></div>
+              <div class="step" id="s2-st2"><div class="ico data" data-g="◆"></div>调用「社区数据（只读）」查询帖子 #88231<div class="status"><span class="st-run">执行中…</span><span class="st-done">✓ 完成</span></div></div>
+              <div class="step" id="s2-st3"><div class="ico code" data-g="⌕"></div>搜索 <code>recommend-service</code> 的过滤规则<div class="status"><span class="st-run">执行中…</span><span class="st-done">✓ 完成</span></div></div>
+              <div class="step" id="s2-st4"><div class="ico file" data-g="▤"></div>打开 <code>filter/rules.go</code><div class="status"><span class="st-run">执行中…</span><span class="st-done">✓ 完成</span></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 镜头 3：有原因，有出处 -->
+      <section id="s3" class="clip scene" data-start="8.5" data-duration="5" data-track-index="1">
+        <div class="fill"></div>
+        <h1 id="s3-title" class="headline">有原因，有出处。</h1>
+        <div class="frame" style="align-items: flex-start; padding-top: 48px;">
+          <div class="window" id="s3-window">
+            <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><div class="scope">团队 · <b class="team-name"></b> · 帖子 #88231 为什么没上推荐？</div></div>
+            <div class="done-row" style="margin-top: 0"><span class="tick">✓</span>已完成 4 步 · 读取技能、查询数据、搜索代码</div>
+            <div class="answer" id="s3-answer">
+              <h3>没进推荐：命中「外链导流」过滤规则 <span class="tag warn">过滤规则</span></h3>
+              <p>正文含 1 处站外链接，发布后被移出推荐候选池，只在关注页可见。</p>
+              <div class="chips">
+                <div class="chip" id="s3-chip-code">代码位置 <code>filter/rules.go:42</code>
+                  <div class="cursor" data-cursor="s3"></div>
+                  <div class="popover" id="s3-pop">
+                    <div class="pfile">recommend-service / filter / rules.go</div>
+                    <span class="ln"><span class="c">// 含站外链接的帖子不进入推荐候选</span></span>
+                    <span class="ln"><span class="k">func</span> (ExternalLinkRule) Match(p Post) bool {</span>
+                    <span class="ln hl" id="s3-hl">    <span class="k">return</span> p.ExternalLinks &gt; 0</span>
+                    <span class="ln">}</span>
+                  </div>
+                </div>
+                <div class="chip plain" id="s3-chip-val">实际值 <code>external_links = 1</code></div>
+                <div class="chip plain" id="s3-chip-data">来源 社区数据 · posts</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 镜头 4：一次查一批 -->
+      <section id="s4" class="clip scene" data-start="13.5" data-duration="5.5" data-track-index="1">
+        <div class="fill"></div>
+        <h1 id="s4-title" class="headline">一次查一批。</h1>
+        <div class="frame">
+          <div class="window" id="s4-window">
+            <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><div class="scope">团队 · <b class="team-name"></b></div></div>
+            <div class="composer" id="s4-composer" style="height:84px; font-size:28px; box-shadow: 0 0 0 1px var(--line);">
+              <div class="txt" id="s4-typing">再看看 #88245 和 #88260</div>
+              <div class="send" style="width:56px;height:56px;font-size:26px">↑
+                <div class="cursor" data-cursor="s4"></div>
+              </div>
+            </div>
+            <table>
+              <thead><tr><th style="width:170px">帖子</th><th style="width:300px">没上推荐的原因</th><th>出处</th></tr></thead>
+              <tbody>
+                <tr id="s4-r1"><td class="pid">#88231</td><td><span class="tag warn">命中外链导流</span></td><td class="src"><code>filter/rules.go:42</code> · 正文含 1 处站外链接</td></tr>
+                <tr id="s4-r2"><td class="pid">#88245</td><td><span class="tag gray">作者已撤回</span></td><td class="src">帖子状态 · 发布 12 分钟后作者撤回</td></tr>
+                <tr id="s4-r3"><td class="pid">#88260</td><td><span class="tag bad">复审驳回</span></td><td class="src">审核记录 · 机审命中后人工复审驳回：广告营销</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 镜头 5：谁来问，都是同一套规则 -->
+      <section id="s5" class="clip scene" data-start="19" data-duration="3.2" data-track-index="1">
+        <div class="fill"></div>
+        <h1 id="s5-title" class="headline">谁来问，都是同一套规则。</h1>
+        <div class="frame">
+          <div class="duo">
+            <div class="card" id="s5-left">
+              <div class="who"><div class="avatar" style="background:#10b981">林</div>运营 · 小林</div>
+              <div class="bubble">#88231 为什么没上推荐？</div>
+              <div class="answer"><h3>命中「外链导流」规则 <span class="tag warn">过滤规则</span></h3><div class="chips"><div class="chip">代码位置 <code>filter/rules.go:42</code></div></div></div>
+            </div>
+            <div class="card" id="s5-right">
+              <div class="who"><div class="avatar" style="background:#ec4899">雨</div>运营 · 小雨</div>
+              <div class="bubble">#88260 怎么一直没人看到？</div>
+              <div class="answer"><h3>人工复审驳回 · 广告营销 <span class="tag bad">审核</span></h3><div class="chips"><div class="chip">审核记录 <code>11-26 10:42</code></div></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 镜头 6：品牌卡 -->
+      <section id="s6" class="clip scene" data-start="22.2" data-duration="3" data-track-index="1" data-brand="s6" data-sub="帖子排查 · 业务规则 · 数据看板"></section>
+
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const { ease, enter, leave, typeIn, click, stepDone, brandOutro } = createMotion(tl);
+
+      // 镜头 1
+      tl.from("#s1-title", { scale: 1.04, duration: 1.2, ease: "power2.out" }, 0);
+      enter(["#s1-p1", "#s1-p2", "#s1-p3"], 0.55, { stagger: 0.15, duration: 0.5 });
+      tl.from("#s1 .strike", { scaleX: 0, duration: 0.3, stagger: 0.12, ease: "power2.inOut" }, 1.45);
+      tl.to(["#s1-p1", "#s1-p2", "#s1-p3"], { opacity: 0.4, duration: 0.3, stagger: 0.12 }, 1.45);
+      enter(["#s1-who", "#s1-composer"], 1.9, { y: 60, duration: 0.5, stagger: 0.08 });
+      typeIn("#s1-typing", 2.1, 0.75);
+      click("s1", 3.05);
+      leave(["#s1-title", ".people", "#s1-who", "#s1-composer"], 3.3);
+
+      // 镜头 2
+      enter("#s2-title", 3.65, { y: 40 });
+      enter("#s2-window", 3.8, { y: 60, scale: 0.97, duration: 0.7 });
+      stepDone("s2-st1", 4.4);
+      stepDone("s2-st2", 5.25);
+      stepDone("s2-st3", 6.1);
+      stepDone("s2-st4", 6.95);
+      leave(["#s2-title", "#s2-frame > *"], 8.2);
+
+      // 镜头 3
+      enter("#s3-title", 8.55, { y: 40 });
+      enter("#s3-window", 8.6, { y: 30, duration: 0.5 });
+      enter("#s3-answer", 9.15, { y: 30, scale: 0.98 });
+      enter(["#s3-chip-code", "#s3-chip-val", "#s3-chip-data"], 9.7, { y: 12, stagger: 0.12, duration: 0.4 });
+      click("s3", 10.9);
+      tl.from("#s3-pop", { opacity: 0, y: 20, scale: 0.96, duration: 0.45, ease: "back.out(1.6)" }, 11.05);
+      tl.from("#s3-hl", { backgroundColor: "rgba(250, 204, 21, 0)", duration: 0.4 }, 11.6);
+      leave(["#s3-title", "#s3 .frame > *"], 13.2);
+
+      // 镜头 4
+      enter("#s4-title", 13.55, { y: 40 });
+      enter("#s4-window", 13.6, { y: 40, duration: 0.6 });
+      typeIn("#s4-typing", 14.1, 0.8);
+      click("s4", 15.15);
+      enter(["#s4-r1", "#s4-r2", "#s4-r3"], 15.5, { y: 16, stagger: 0.4, duration: 0.45 });
+      leave(["#s4-title", "#s4 .frame > *"], 18.7);
+
+      // 镜头 5
+      enter("#s5-title", 19.05, { y: 40 });
+      tl.from("#s5-left", { opacity: 0, x: -120, duration: 0.6, ease }, 19.25);
+      tl.from("#s5-right", { opacity: 0, x: 120, duration: 0.6, ease }, 19.4);
+      leave(["#s5-title", "#s5 .frame > *"], 21.9);
+
+      // 镜头 6
+      brandOutro("s6", 22.2, 25.2);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
