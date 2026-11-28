@@ -64,6 +64,6 @@ product-promo-video/
 ## 素材与授权
 
 - 本仓库代码以 [MIT](LICENSE) 协议开源。
-- 案例里的产品名、团队名、数据都是虚构的；背景和 logo 由脚本生成。案例不带音乐。
+- 案例里的产品名、团队名、数据都是虚构的。案例自带的配乐取自 Notara 宣传片原曲、背景取自 Unsplash，只用于演示；发布自己的片子前请换成有授权的素材，详见 [案例说明](examples/ai-workspace/README.md#素材来源)。
 - 依赖的 HyperFrames（Apache 2.0）、GSAP、Noto Sans SC 与 JetBrains Mono（SIL OFL）在建工程时从 npm 安装，不随仓库分发，使用时遵守各自协议。
 - 拆解参考视频、使用参考视频的原曲前，请确认你有相应授权。

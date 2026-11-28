@@ -9,7 +9,7 @@ sh scripts/new-project.sh ~/work/acme-promo --example ai-workspace
 cd ~/work/acme-promo && ./render.sh 02-recommend draft
 ```
 
-案例不带配乐。要听效果，把自己的音乐放成 `assets/music.m4a`，在片子 `</div>` 前加一行 `<audio id="bgm" src="assets/music.m4a" data-start="0" data-duration="<片长>" data-track-index="10" data-volume="0.9"></audio>`。
+素材都在 `assets/` 里，开箱即用：蓝天背景 `bg.jpg`、配乐 `music.m4a`（25.26 秒，25 秒以内的片子用）和 `music-long.m4a`（72.76 秒，首尾交叉淡化 1.5 秒拼三遍，长片子用）、占位 logo `logo.png`。
 
 ## 这套案例的设定
 
@@ -19,8 +19,8 @@ cd ~/work/acme-promo && ./render.sh 02-recommend draft
 | 产品名、团队名、角色 | 产品 Acme AI，团队"星球社区"，都在 `assets/brand.js` 配置；角色只有研发、推荐算法、运营、产品，提业务问题的一般是运营 |
 | 案例 | 虚构但前后一致：场景 2 和场景 4 共用帖子 #88231 和推荐过滤规则 |
 | 场景和时长 | 1 支总宣加 7 支场景片 |
-| 音乐 | 不带，用户自备 |
-| 背景 | `make-background.sh` 生成的默认浅色光晕 |
+| 音乐 | 参考片原曲 25.26 秒；超过 25 秒的片子用循环版 |
+| 背景 | 蓝天照片：裁 16:9、降饱和、叠浅蓝渐变 |
 | logo | 占位的蓝色圆形 `logo.png` |
 | 样片 | 先做场景 2（画面最复杂），通过后才批量做其余 7 支 |
 
@@ -45,3 +45,9 @@ cd ~/work/acme-promo && ./render.sh 02-recommend draft
 - 首帧没有标题：第一个镜头的标题用 `from({ scale })` 进场，不从透明开始。
 - 改 `height`、`margin` 做展开被 `check` 判 error：改成绝对定位的浮层淡入。
 - 渲染器不跟随软链接：`render.sh` 先把片子和 `assets` 复制成真实文件再渲染。
+
+## 素材来源
+
+- `music.m4a`、`music-long.m4a`：取自 Notara 宣传片的原曲，版权归原作者，这里只用于演示本案例。公开发布或商用自己的片子前，换成你有授权的音乐（`loop-music.sh` 可以把新音乐循环到需要的长度）。
+- `bg.jpg`：Unsplash 上的蓝天照片，按 `make-background.sh` 的做法处理过。
+- `logo.png`：占位图形，换成自己的 logo 并改 `brand.js`。

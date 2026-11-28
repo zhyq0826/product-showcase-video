@@ -50,7 +50,7 @@ product-promo-video/
 ## 两种用法
 
 - **新产品（默认）**：走下面的完整流程。
-- **复刻或参考案例**：`sh $SKILL/scripts/new-project.sh $P --example ai-workspace`，一条命令得到能直接渲染的 8 支片子，可以在上面改成新产品。案例不带配乐，需要时自备音乐。
+- **复刻或参考案例**：`sh $SKILL/scripts/new-project.sh $P --example ai-workspace`，一条命令得到能直接渲染的 8 支片子，可以在上面改成新产品。案例自带背景和配乐，开箱可渲染；配乐只用于演示，发布前要换成有授权的音乐。
 
 ## 一键完成的执行方式
 
