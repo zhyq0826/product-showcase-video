@@ -17,10 +17,10 @@
 git clone <仓库地址> product-promo-video
 
 # Cursor
-ln -s "$(pwd)/product-promo-video/skills/product-promo-video" ~/.cursor/skills/product-promo-video
+ln -s "$(pwd)/product-promo-video" ~/.cursor/skills/product-promo-video
 
 # Claude Code
-ln -s "$(pwd)/product-promo-video/skills/product-promo-video" ~/.claude/skills/product-promo-video
+ln -s "$(pwd)/product-promo-video" ~/.claude/skills/product-promo-video
 ```
 
 运行环境：Node 18+、ffmpeg、rsync。第一次建工程会从 npm 安装 HyperFrames、GSAP 和字体包。
@@ -34,7 +34,7 @@ ln -s "$(pwd)/product-promo-video/skills/product-promo-video" ~/.claude/skills/p
 也可以手动跑脚本，先还原案例看看效果：
 
 ```sh
-cd product-promo-video/skills/product-promo-video
+cd product-promo-video
 sh scripts/new-project.sh ~/work/acme-promo --example ai-workspace
 cd ~/work/acme-promo
 ./render.sh 02-recommend draft          # 单支
@@ -52,7 +52,7 @@ sh scripts/check-film.sh ~/work/my-promo 01-intro
 ## 目录
 
 ```
-skills/product-promo-video/
+product-promo-video/
 ├── SKILL.md          # 技能主文件：流程、决策点、检查清单
 ├── film-types.md     # 片型目录
 ├── components.md     # 组件、动效接口、画面规则、常见坑
