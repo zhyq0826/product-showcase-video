@@ -5,12 +5,12 @@
 一键还原（在技能目录下执行）：
 
 ```sh
-sh scripts/new-project.sh ~/work/acme-promo --example ai-workspace
-cd ~/work/acme-promo && ./render.sh 02-recommend draft
-sh scripts/use-style.sh ~/work/acme-promo midnight --assets   # 可选：换成暗色风格
+node scripts/new-project.js ~/work/acme-promo --example ai-workspace
+cd ~/work/acme-promo && node render.js 02-recommend draft
+node scripts/use-style.js ~/work/acme-promo midnight --assets   # 可选：换成暗色风格
 ```
 
-`example.conf` 指定了风格 `saas-light` 和组件包 `ai-agent`。`02-recommend` 是标准样片：只用变量写颜色，`verify-styles.sh` 用它验证每个风格都能出片。其余片子还有写死的浅色，换成暗色时要逐支检查。
+`example.conf` 指定了风格 `saas-light` 和组件包 `ai-agent`。`02-recommend` 是标准样片：只用变量写颜色，`verify-styles.js` 用它验证每个风格都能出片。其余片子还有写死的浅色，换成暗色时要逐支检查。
 
 素材都在 `assets/` 里，开箱即用：蓝天背景 `bg.jpg`、配乐 `music.m4a`（25.26 秒，25 秒以内的片子用）和 `music-long.m4a`（72.76 秒，首尾交叉淡化 1.5 秒拼三遍，长片子用）、占位 logo `logo.png`。
 
@@ -47,10 +47,10 @@ sh scripts/use-style.sh ~/work/acme-promo midnight --assets   # 可选：换成�
 - 状态切换叠字："执行中…"和"✓ 完成"放在同一个绝对定位容器里，先淡出再淡入（`stepDone`）。
 - 首帧没有标题：第一个镜头的标题用 `from({ scale })` 进场，不从透明开始。
 - 改 `height`、`margin` 做展开被 `check` 判 error：改成绝对定位的浮层淡入。
-- 渲染器不跟随软链接：`render.sh` 先把片子和 `assets` 复制成真实文件再渲染。
+- 渲染器不跟随软链接：`render.js` 先把片子和 `assets` 复制成真实文件再渲染。
 
 ## 素材来源
 
-- `music.m4a`、`music-long.m4a`：取自 Notara 宣传片的原曲，版权归原作者，这里只用于演示本案例。公开发布或商用自己的片子前，换成你有授权的音乐（`loop-music.sh` 可以把新音乐循环到需要的长度）。
-- `bg.jpg`：Unsplash 上的蓝天照片，按 `make-background.sh` 的做法处理过。
+- `music.m4a`、`music-long.m4a`：取自 Notara 宣传片的原曲，版权归原作者，这里只用于演示本案例。公开发布或商用自己的片子前，换成你有授权的音乐（`loop-music.js` 可以把新音乐循环到需要的长度）。
+- `bg.jpg`：Unsplash 上的蓝天照片，按 `make-background.js` 的做法处理过。
 - `logo.png`：占位图形，换成自己的 logo 并改 `brand.js`。

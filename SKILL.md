@@ -79,7 +79,7 @@ flowchart TD
 各片型的标准镜头结构见 [film-types.md](film-types.md)。如果用户想先跑通一遍看成品效果，也可以直接还原内置案例体验：
 
 ```sh
-sh $SKILL/scripts/new-project.sh $P --example ai-workspace
+node $SKILL/scripts/new-project.js $P --example ai-workspace
 ```
 
 > 内置案例自带背景与演示配乐，开箱可渲染；配乐仅作演示，对外发布前请换成有授权的音乐。
@@ -99,7 +99,7 @@ sh $SKILL/scripts/new-project.sh $P --example ai-workspace
 - **风格**：`saas-light`（浅色背景、黑色粗体短句标题、白色简化窗口、模拟鼠标点击、品牌卡收尾）；开发者工具或偏技术类的产品，可在第三步顺带建议 `midnight`。
 - **演示数据**：界面名称、按钮、字段严格贴合真实产品；示例 ID、数字与结果用贴近真实的虚构内容，跨片保持一致，不泄露真实用户数据。
 - **背景与 logo**：背景使用风格包自带的 `bg.jpg`；logo 默认留空只显示产品名，拿到图片后改一处 `brand.js` 即可生效。
-- **配乐**：默认不加音轨（`new-film.sh` 会自动省略 `<audio>`），不擅自使用未授权音乐，交付时提醒按需补配。
+- **配乐**：默认不加音轨（`new-film.js` 会自动省略 `<audio>`），不擅自使用未授权音乐，交付时提醒按需补配。
 - **品牌卡文案与强调色**：由助手在第三步从产品材料里提炼一句讲结果的口号（句号结尾），按钮默认"立即体验"，品牌色沿用风格默认强调色。
 
 > 如果用户在第一句话里已经说清了片型、产品名和背景（例如"给当前仓库的 XXX 做一支场景片"），直接进入第三步，不需要额外多问一轮；如果还没选片型，用 `AskQuestion` 请用户从第一步的模板里挑一个。
@@ -113,7 +113,7 @@ sh $SKILL/scripts/new-project.sh $P --example ai-workspace
 1. **主动查阅材料**：
    - 用户指向了文档或代码仓库时，主动阅读 `README`、功能文档、目录结构，必要时查看关键源码（页面组件、路由、按钮文案、表单字段、CLI 命令等），梳理出产品的真实能力，并记下每个功能对应的源码或文档位置，方便后续核对画面文字。
    - 用户只给了简短文字描述时，基于描述整理核心亮点与故事线，并明确说明哪些演示细节和示例数据会用合理虚构补齐。
-   - 用户提供了参考视频时，可以用 `reference-frames.sh` 抽帧看节奏和视觉要点，一并放进理解摘要。
+   - 用户提供了参考视频时，可以用 `reference-frames.js` 抽帧看节奏和视觉要点，一并放进理解摘要。
 2. **输出一段"这是我对这个产品的理解"**：
    - **一句话定位**：它帮什么人解决什么问题（同时给出结尾品牌卡口号草案）。
    - **典型使用者与场景**：谁会在什么情境下打开它、想达成什么结果。
@@ -166,37 +166,37 @@ sh $SKILL/scripts/new-project.sh $P --example ai-workspace
 ### 5.1 建工程与准备素材
 
 ```sh
-sh $SKILL/scripts/new-project.sh $P                                   # 默认 saas-light，不带组件包
-sh $SKILL/scripts/new-project.sh $P --style midnight --kit ai-agent   # 指定风格与组件包，--kit 可写多次
-sh $SKILL/scripts/use-style.sh $P midnight --assets                   # 已有工程换风格；--assets 连背景一起换
+node $SKILL/scripts/new-project.js $P                                   # 默认 saas-light，不带组件包
+node $SKILL/scripts/new-project.js $P --style midnight --kit ai-agent   # 指定风格与组件包，--kit 可写多次
+node $SKILL/scripts/use-style.js $P midnight --assets                   # 已有工程换风格；--assets 连背景一起换
 ```
 
-脚本会写入 `promo.conf`、合成 `assets/theme.css` 和 `assets/motion.js`、复制 `brand.js` 与 `render.sh`、拷贝默认背景、安装依赖并打包本地字体（Noto Sans SC 400/500/600/700、JetBrains Mono 400/600）与 GSAP。重复执行只会重新合成，不会覆盖已修改的 `brand.js`、素材和片子。
+脚本会写入 `promo.conf`、合成 `assets/theme.css` 和 `assets/motion.js`、复制 `brand.js` 与 `render.js`、拷贝默认背景、安装依赖并打包本地字体（Noto Sans SC 400/500/600/700、JetBrains Mono 400/600）与 GSAP。重复执行只会重新合成，不会覆盖已修改的 `brand.js`、素材和片子。
 
 把确认好的风格要点和脚本清单分别写入 `$P/docs/style.md` 和 `$P/docs/script.md`。
 
 **如果用户给了参考视频**，拆帧记下风格再落入 `$P/docs/style.md`：
 
 ```sh
-sh $SKILL/scripts/reference-frames.sh <参考视频> $P/docs/reference      # 每秒一帧 + 联系表 + 原曲
-sh $SKILL/scripts/reference-frames.sh <参考视频> $P/docs/reference 4    # 动效密集处每秒 4 帧
+node $SKILL/scripts/reference-frames.js <参考视频> $P/docs/reference      # 每秒一帧 + 联系表 + 原曲
+node $SKILL/scripts/reference-frames.js <参考视频> $P/docs/reference 4    # 动效密集处每秒 4 帧
 ```
 
-逐张看截帧，按五个维度记下数值和做法：**结构**（开场、叙事节奏、收尾）、**画面**（背景、字号字重、卡片圆角与阴影、按钮）、**动效**（转场、鼠标点击、状态切换、分栏）、**文案**（讲结果方式）、**音乐**（时长与节拍点）。若参考风格与现有风格包差异很大，可复制 `styles/saas-light/` 为 `styles/<新名字>/`，只改 `tokens.css` 变量值、写 `style.md`、生成 `bg.jpg`，并跑 `sh $SKILL/scripts/verify-styles.sh <新名字>` 校验 0 error 且截帧无误；仅当前工程需要的小调整写入 `$P/assets/project.css`。
+逐张看截帧，按五个维度记下数值和做法：**结构**（开场、叙事节奏、收尾）、**画面**（背景、字号字重、卡片圆角与阴影、按钮）、**动效**（转场、鼠标点击、状态切换、分栏）、**文案**（讲结果方式）、**音乐**（时长与节拍点）。若参考风格与现有风格包差异很大，可复制 `styles/saas-light/` 为 `styles/<新名字>/`，只改 `tokens.css` 变量值、写 `style.md`、生成 `bg.jpg`，并跑 `node $SKILL/scripts/verify-styles.js <新名字>` 校验 0 error 且截帧无误；仅当前工程需要的小调整写入 `$P/assets/project.css`。
 
 **准备本地素材**（全部放在 `$P/assets/`，渲染不依赖网络）：
 
 | 素材 | 做法 | 验收要点 |
 |---|---|---|
 | 品牌设定 | 编辑 `assets/brand.js`：`product`、`title`、`cta`、`logo`、`accent` | 必填已填，可选已确认或留空 |
-| 背景图 | 默认已复制风格包 `bg.jpg`；换图用 `sh $SKILL/scripts/make-background.sh $P/assets/bg.jpg <原图> [叠色] [不透明度]` | 标题字在背景上清晰可读；调色每次只改一个参数 |
-| 配乐 | 放入 `assets/music.m4a`；片子更长时用 `sh $SKILL/scripts/loop-music.sh $P/assets/music.m4a $P/assets/music-long.m4a <最长秒数>` | 接缝处听不出跳拍，长度大于最长片子 |
+| 背景图 | 默认已复制风格包 `bg.jpg`；换图用 `node $SKILL/scripts/make-background.js $P/assets/bg.jpg <原图> [叠色] [不透明度]` | 标题字在背景上清晰可读；调色每次只改一个参数 |
+| 配乐 | 放入 `assets/music.m4a`；片子更长时用 `node $SKILL/scripts/loop-music.js $P/assets/music.m4a $P/assets/music-long.m4a <最长秒数>` | 接缝处听不出跳拍，长度大于最长片子 |
 | logo | 放为 `assets/logo.png`（透明底优先），在 `brand.js` 填 `logo: "assets/logo.png"` | 在背景上清晰可辨 |
 
 检查清单：
 
 ```
-- [ ] new-project.sh 输出"工程已就绪"，assets/ 下有 fonts.css、fonts/、gsap.min.js、bg.jpg
+- [ ] new-project.js 输出"工程已就绪"，assets/ 下有 fonts.css、fonts/、gsap.min.js、bg.jpg
 - [ ] 若纳入 git，.gitignore 已排除 node_modules、.hyperframes、renders 和打包字体
 - [ ] docs/style.md、docs/script.md 已写入，brand.js 已配好，所有素材均为本地文件
 - [ ] 如有配乐，长度覆盖最长片子且接缝平滑
@@ -207,7 +207,7 @@ sh $SKILL/scripts/reference-frames.sh <参考视频> $P/docs/reference 4    # �
 成套制作时先只做一支，选**画面最复杂的场景片**（涵盖输入、过程、结果或分栏），不选全景故事片；单支制作则直接做这一支：
 
 ```sh
-sh $SKILL/scripts/new-film.sh $P 02-recommend 25.2 "帖子为什么没上推荐"
+node $SKILL/scripts/new-film.js $P 02-recommend 25.2 "帖子为什么没上推荐"
 ```
 
 对照第四步确认的镜头表修改生成的 `index.html`：
@@ -231,50 +231,50 @@ sh $SKILL/scripts/new-film.sh $P 02-recommend 25.2 "帖子为什么没上推荐"
 每次改动完都要检查，样片和每一支成片都不例外：
 
 ```sh
-sh $SKILL/scripts/check-film.sh $P 02-recommend              # hyperframes check + 每镜首尾截帧
-sh $SKILL/scripts/check-film.sh $P 02-recommend 3.2,11.6     # 额外抽取点击、弹层等关键时刻
+node $SKILL/scripts/check-film.js $P 02-recommend              # hyperframes check + 每镜首尾截帧
+node $SKILL/scripts/check-film.js $P 02-recommend 3.2,11.6     # 额外抽取点击、弹层等关键时刻
 ```
 
 1. `check` 的 error 必须清零（可保留的 warning 见 [components.md](components.md) 的"常见坑"）。
 2. 打开输出目录里的 `contact-sheet*.jpg` 逐张核对，必要时看单帧：确认无重叠、无遮挡、无叠字、无空白帧、无溢出窗口、标题不超两行。
 3. 发现问题立即修复并重跑，直到截帧干净。
 
-**成套制作时的样片评审**：先渲染样片（`cd $P && ./render.sh 02-recommend high`）并用 `video-frames.sh` 拼联系表，把成片路径和联系表发给用户，用 `AskQuestion` 确认是否通过（`通过，继续制作其余片子` / `要调整画面` / `只改文案` / `换风格`）。未明确通过前不进入批量制作；如涉及全局修改，同步更新 `brand.js`、`use-style.sh` 或 `assets/project.css` 并记入 `docs/style.md`。单支片子检查通过后可直接进入 5.5 渲染交付。
+**成套制作时的样片评审**：先渲染样片（`cd $P && node render.js 02-recommend high`）并用 `video-frames.js` 拼联系表，把成片路径和联系表发给用户，用 `AskQuestion` 确认是否通过（`通过，继续制作其余片子` / `要调整画面` / `只改文案` / `换风格`）。未明确通过前不进入批量制作；如涉及全局修改，同步更新 `brand.js`、`use-style.js` 或 `assets/project.css` 并记入 `docs/style.md`。单支片子检查通过后可直接进入 5.5 渲染交付。
 
 ### 5.4 沉淀共享资产并批量制作（成套制作时）
 
 样片通过后，先把后续片子会复用的部分抽到共享层，再批量做其余片子：
 
 - 可复用样式移入 `$P/assets/project.css`（颜色只用变量）；可复用动效移入 `$P/assets/project.js`（仿照 `kits/ai-agent/kit.js` 用 `window.PROMO_KITS.push(...)` 注册，并记入 `docs/style.md`）；跨产品通用的组件可沉淀为新组件包 `kits/<名字>/`。
-- 改共享代码前先截帧 `sh $SKILL/scripts/snapshot-films.sh $P /tmp/before`，改完执行 `sh $SKILL/scripts/new-project.sh $P --no-install` 重新合成，再截到 `/tmp/after`，运行 `sh $SKILL/scripts/compare-frames.sh /tmp/before /tmp/after` 确认样片画面零回归。
-- 其余片子按"建骨架 `new-film.sh` → 照确认清单实现 → 跑 `check-film.sh`"逐支完成；场景片可并行编写，但每个任务只改自己的 `films/<编号>/` 目录；全景故事片留到最后，从各场景片里挑最出彩的镜头压成 2~4 秒一段（参考 `00-overview`）。
+- 改共享代码前先截帧 `node $SKILL/scripts/snapshot-films.js $P /tmp/before`，改完执行 `node $SKILL/scripts/new-project.js $P --no-install` 重新合成，再截到 `/tmp/after`，运行 `node $SKILL/scripts/compare-frames.js /tmp/before /tmp/after` 确认样片画面零回归。
+- 其余片子按"建骨架 `new-film.js` → 照确认清单实现 → 跑 `check-film.js`"逐支完成；场景片可并行编写，但每个任务只改自己的 `films/<编号>/` 目录；全景故事片留到最后，从各场景片里挑最出彩的镜头压成 2~4 秒一段（参考 `00-overview`）。
 
 检查清单：
 
 ```
-- [ ] 没有手改合成出的 theme.css 和 motion.js，compare-frames.sh 验证通过
-- [ ] 每支片子均按确认清单完成并通过 check-film.sh 检查
+- [ ] 没有手改合成出的 theme.css 和 motion.js，compare-frames.js 验证通过
+- [ ] 每支片子均按确认清单完成并通过 check-film.js 检查
 - [ ] 产品名与虚构演示数据在全套片子里前后一致
 ```
 
 ### 5.5 排队渲染与交付
 
 ```sh
-cd $P && ./render.sh 02-recommend draft    # 单支渲染，支持 draft / standard / high
-cd $P && ./render.sh all high              # 全部片子依次排队渲染
-sh $SKILL/scripts/video-frames.sh $P/renders/02-recommend.mp4 $P/renders/02-recommend-frames.jpg
+cd $P && node render.js 02-recommend draft    # 单支渲染，支持 draft / standard / high
+cd $P && node render.js all high              # 全部片子依次排队渲染
+node $SKILL/scripts/video-frames.js $P/renders/02-recommend.mp4 $P/renders/02-recommend-frames.jpg
 ```
 
-- **顺序排队渲染**：一次只跑一支，避免并行占满 CPU 导致卡慢或失败；`./render.sh all` 已内置排队。
+- **顺序排队渲染**：一次只跑一支，避免并行占满 CPU 导致卡慢或失败；`node render.js all` 已内置排队。
 - 渲染耗时较长时放后台运行并轮询进度；其他辅助命令超过 1 分钟无响应则中止排查。
-- **始终通过 `./render.sh` 渲染**：渲染器不跟随软链接，`render.sh` 会先用 `rsync` 拷贝真实文件再渲染；不使用云渲染。
-- 每支成片渲染后用 `video-frames.sh` 抽帧对照预览联系表，核对时长与片尾音乐淡出（如有音轨）。
+- **始终通过 `node render.js` 渲染**：渲染器不跟随软链接，`render.js` 会先解引用软链接并拷贝为真实文件再渲染；不使用云渲染。
+- 每支成片渲染后用 `video-frames.js` 抽帧对照预览联系表，核对时长与片尾音乐淡出（如有音轨）。
 
 **交付时向用户说明**：
 
 - 每支成片的路径、时长和联系表路径。
 - 本次采用了哪些默认可选配置（例如未加配乐、使用默认背景或默认品牌色）。
-- 后续单点替换方式：改产品名/口号/按钮/logo/品牌色只改 `assets/brand.js`；换背景改 `assets/bg.jpg`；补音乐放 `assets/music*.m4a`；换浅色/暗色风格跑 `sh $SKILL/scripts/use-style.sh $P <风格> --assets`，改完运行 `./render.sh all high` 即可重出全部成片。
+- 后续单点替换方式：改产品名/口号/按钮/logo/品牌色只改 `assets/brand.js`；换背景改 `assets/bg.jpg`；补音乐放 `assets/music*.m4a`；换浅色/暗色风格跑 `node $SKILL/scripts/use-style.js $P <风格> --assets`，改完运行 `node render.js all high` 即可重出全部成片。
 
 ---
 
@@ -290,25 +290,26 @@ product-showcase-video（$SKILL）/
 │   ├── motion.js            # 通用动效 createMotion，支持组件包扩展
 │   ├── brand.js             # 单点品牌配置：产品名、口号、按钮、logo、品牌色
 │   ├── film.html            # 新片子骨架（三镜头 + 品牌卡）
-│   ├── render.sh            # 渲染入口，处理软链接并支持 all 排队渲染
+│   ├── render.js            # 渲染入口，处理软链接并支持 all 排队渲染
 │   └── package.json、gitignore
 ├── styles/<风格>/           # 可切换风格包：tokens.css、style.md、默认背景 bg.jpg
 │   ├── saas-light/          # 浅色（默认）
 │   └── midnight/            # 暗色
 ├── kits/<组件包>/           # 按题材选装的组件与动效：kit.css + kit.js
 │   └── ai-agent/            # 执行步骤、代码弹层、人物胶囊、stepDone
-├── scripts/                 # 自动化脚本（直接执行）
-│   ├── new-project.sh       # 建工程与合成资源（--style、--kit、--example、--no-install）
-│   ├── use-style.sh         # 给已有工程一键换风格
-│   ├── verify-styles.sh     # 校验新风格包与标准样片
-│   ├── snapshot-films.sh    # 改共享资源前后的批量截帧
-│   ├── compare-frames.sh    # 对比两次截帧做视觉回归
-│   ├── new-film.sh          # 按模板创建新片子
-│   ├── reference-frames.sh  # 拆解参考视频：抽帧、联系表、导出音轨
-│   ├── make-background.sh   # 处理或生成背景图
-│   ├── loop-music.sh        # 配乐交叉淡化循环拼接
-│   ├── check-film.sh        # hyperframes check + 镜头截帧
-│   └── video-frames.sh      # 从成片抽帧拼联系表
+├── scripts/                 # 自动化脚本（Node.js，跨平台）
+│   ├── lib.js               # 公共工具函数（配置、合成、ffmpeg/hyperframes 调用）
+│   ├── new-project.js       # 建工程与合成资源（--style、--kit、--example、--no-install）
+│   ├── use-style.js         # 给已有工程一键换风格
+│   ├── verify-styles.js     # 校验新风格包与标准样片
+│   ├── snapshot-films.js    # 改共享资源前后的批量截帧
+│   ├── compare-frames.js    # 对比两次截帧做视觉回归
+│   ├── new-film.js          # 按模板创建新片子
+│   ├── reference-frames.js  # 拆解参考视频：抽帧、联系表、导出音轨
+│   ├── make-background.js   # 处理或生成背景图
+│   ├── loop-music.js        # 配乐交叉淡化循环拼接
+│   ├── check-film.js        # hyperframes check + 镜头截帧
+│   └── video-frames.js      # 从成片抽帧拼联系表
 └── examples/ai-workspace/   # 完整可复现案例：虚构 AI 工作台的 8 支片子与素材
 ```
 
@@ -321,12 +322,12 @@ $P/
 ├── films/<编号-名称>/index.html  # 单支片子；内含指向 ../../assets 的软链接
 ├── renders/                 # 渲染输出的 MP4 与联系表
 ├── docs/                    # style.md 风格说明、script.md 确认后的脚本与镜头表
-└── render.sh
+└── render.js
 ```
 
 底层约束：
 
-- `$SKILL` 指本技能目录，`$P` 指视频工程目录；运行环境需 Node 18+、ffmpeg、rsync。
+- `$SKILL` 指本技能目录，`$P` 指视频工程目录；运行环境需 Node 18+、ffmpeg（含 ffprobe），跨平台支持 macOS / Linux / Windows。
 - `assets/theme.css`（风格 `tokens.css` + `engine/base.css` + 各 `kit.css` + `assets/project.css`）和 `assets/motion.js`（`engine/motion.js` + 各 `kit.js` + `assets/project.js`）均由脚本合成，**不要手改**。
 - 分层边界：风格包只定义变量；组件包和片子只用变量不写死颜色（头像底色除外），保证切换风格时不用改片子。
 - HyperFrames 的底层约定、CLI 参数与禁用命令以 `html-video-production` 技能为准；未安装时参考 [HyperFrames 官方仓库](https://github.com/heygen-com/hyperframes) 与 `npx hyperframes --help`。

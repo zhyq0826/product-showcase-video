@@ -1,6 +1,9 @@
 {
   "name": "promo-video",
   "private": true,
+  "scripts": {
+    "render": "node render.js"
+  },
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.3.0",
     "@fontsource/noto-sans-sc": "^5.3.1",

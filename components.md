@@ -116,7 +116,7 @@ window.PROMO_KITS.push((tl, { enter }) => ({
 | 代码弹层 | `--code-bg` `--code-text` `--code-file` `--code-comment` `--code-keyword` `--code-hl-bg` `--code-hl-text` |
 | 品牌卡和鼠标 | `--cta-bg` `--cta-text` `--logo-shadow` `--cursor-fill` `--cursor-stroke` `--brand-top` `--brand-title-top` `--cta-top` `--brand-sub-top` |
 
-`brand.js` 的 `accent` 会覆盖 `--accent`，并自动算出 `--accent-rgb`、`--accent-soft`、`--accent-ink`。检查片子有没有写死颜色：`verify-styles.sh` 会先查标准样片，自己的片子换风格前用 `use-style.sh` 切过去跑一遍 `check-film.sh` 看截帧。
+`brand.js` 的 `accent` 会覆盖 `--accent`，并自动算出 `--accent-rgb`、`--accent-soft`、`--accent-ink`。检查片子有没有写死颜色：`verify-styles.js` 会先查标准样片，自己的片子换风格前用 `use-style.js` 切过去跑一遍 `check-film.js` 看截帧。
 
 ## 画面规则
 
@@ -139,8 +139,8 @@ window.PROMO_KITS.push((tl, { enter }) => ({
 | 内容超出窗口被报遮挡 | 算好高度；放不下就把内容整体上移，模拟滚动（看案例 `05-roles` 的 `#cfg`） |
 | "执行中"和"✓ 完成"叠在一起 | 用 `stepDone`（组件包 `ai-agent`），两个状态在同一个绝对定位容器里 |
 | 换成暗色风格后某块露白或字看不清 | 片子里写死了颜色，改成上面的变量 |
-| 改了 `theme.css` 后又被还原 | 它是合成出来的，改动写进 `assets/project.css` 再跑 `new-project.sh $P --no-install` |
-| 渲染出来缺素材 | 渲染器不跟随软链接，只用 `./render.sh` 渲染，不要直接对 `films/` 调 `hyperframes render` |
+| 改了 `theme.css` 后又被还原 | 它是合成出来的，改动写进 `assets/project.css` 再跑 `node scripts/new-project.js $P --no-install` |
+| 渲染出来缺素材 | 渲染器不跟随软链接，只用 `node render.js` 渲染，不要直接对 `films/` 调 `hyperframes render` |
 | snapshot 报 "Browser process did not exit" | 图片通常已经写出，直接看最新的截帧目录 |
 
 `check` 的 warning 可以保留：小字号 `text_below_floor`、`line_unread`、弹窗遮罩下的对比度、`audio_volume_tween_overrides_gain`。error 必须清零。不要另外给 `#bgm` 写音量动画，片尾淡出由 `brandOutro` 负责。
